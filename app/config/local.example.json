@@ -1,0 +1,100 @@
+{
+  "_readme": "Copy to config/local.json (git-ignored) to set your personal defaults for scripts/install.py. Every field is optional.",
+  "profile": "standard",
+  "client": "codex",
+  "permissions": null,
+  "relay": {
+    "_readme": "Used by scripts/orchestrate.py (relay mode). Every field is optional.",
+    "provider": "claude",
+    "_provider": "From a plain terminal, the one provider a run uses (claude or codex). Started from Claude Code or Codex, that client is used instead.",
+    "single_provider": true,
+    "_single_provider": "V1-25: one provider per run. false turns the parked handover between providers back on (then 'providers' sets the order).",
+    "multi_account": false,
+    "oneshot": {"autonomy": "checkpoint"},
+    "_oneshot": "One-shot mode (maintainer/design/one-shot-mode.md): checkpoint (approve the spec and plan once), autonomous (never ask) or big-decisions (cells ask about big choices).",
+    "_multi_account": "V1-25: several accounts per provider is parked. true turns the preview back on (accounts add claude).",
+    "providers": [
+      "codex",
+      "claude"
+    ],
+    "allowed_providers": [
+      "codex",
+      "claude"
+    ],
+    "executables": {
+      "codex": "codex",
+      "claude": "claude"
+    },
+    "models": {
+      "codex": null,
+      "claude": null
+    },
+    "policy": {
+      "switch_pct": 90,
+      "wait_minutes": 15,
+      "outage_retries": 2,
+      "min_dwell_min": 10,
+      "max_switches_per_hour": 4,
+      "max_attempts": 30,
+      "cost_efficient": false,
+      "escalate_after_failed_checks": 1,
+      "escalate_cap": "max",
+      "cell_mode": "worker",
+      "_cell_mode": "Preview (W-35). \"supervisor\": a cell planned medium or higher gets a session that leads at cell_supervisor_level (default high) and gives each task to an agent whose level it picks (ai-rules-implementer-min … -max), one level up on trouble. A cell can set \"mode\": \"worker\" or \"supervisor\" in the plan. Never for a pinned agent or a level you set yourself.",
+      "subagents": true,
+      "_subagents": "Give each session the ai-rules explorer, implementer and reviewer, matched to its effort level (maintainer/design/subagents.md).",
+      "_escalate": "A cell in trouble (a failed check, or a session that changed nothing) moves up one build level per escalate_after_failed_checks troubles, never above escalate_cap, and keeps the level until it's done. Not for levels you set yourself or pinned agents. cost_efficient: true makes the planner pick the least capacity, and defaults these two to 2 and high.",
+      "allowed_commands": [],
+      "_allowed_commands": "Extra commands headless Claude may run without asking, besides the run's check, e.g. [\"npm test\", \"npm run lint\"]. Exact commands only; nothing with parentheses."
+    },
+    "codex_driver": "exec",
+    "_codex_driver": "\"exec\" (default, tested live) or \"app-server\" (preview): app-server reports Codex usage percentages and error codes, so the runner can switch before Codex hits its limit.",
+    "effort_profiles": {
+      "_readme": "What each effort level means per provider (maintainer/design/effort-tiers.md). Omit to use these defaults.",
+      "claude": {
+        "min": {
+          "model": "haiku",
+          "effort": "low"
+        },
+        "low": {
+          "model": "sonnet",
+          "effort": "low"
+        },
+        "medium": {
+          "model": "sonnet",
+          "effort": "medium"
+        },
+        "high": {
+          "model": "opus",
+          "effort": "high"
+        },
+        "max": {
+          "model": "opus",
+          "effort": "max"
+        }
+      },
+      "codex": {
+        "min": {
+          "model": "gpt-6-luna",
+          "effort": "low"
+        },
+        "low": {
+          "model": "gpt-6.1-terra",
+          "effort": "medium"
+        },
+        "medium": {
+          "model": "gpt-6.1-sol",
+          "effort": "medium"
+        },
+        "high": {
+          "model": "gpt-6.1-sol",
+          "effort": "high"
+        },
+        "max": {
+          "model": "gpt-6-astra",
+          "effort": "xhigh"
+        }
+      }
+    }
+  }
+}

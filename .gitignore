@@ -1,0 +1,4 @@
+# what Helm saves for itself on your computer
+app/config/local.json
+__pycache__/
+*.pyc

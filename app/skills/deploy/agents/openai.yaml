@@ -1,0 +1,4 @@
+interface:
+  display_name: "deploy"
+  short_description: "Write deploy instructions; deploy only when approved"
+  default_prompt: "Use $deploy to write the deployment runbook for this project on the platform it already uses. Don't deploy anything unless I approve that environment."

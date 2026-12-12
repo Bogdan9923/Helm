@@ -1,0 +1,4 @@
+interface:
+  display_name: "implement"
+  short_description: "Build, integrate and verify a change"
+  default_prompt: "Use $implement to build this plan or request end to end and verify it."

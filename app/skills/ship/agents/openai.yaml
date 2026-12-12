@@ -1,0 +1,4 @@
+interface:
+  display_name: "ship"
+  short_description: "Prepare a release: version, notes, checklist; no deploy"
+  default_prompt: "Use $ship to prepare a release of the current work: what is in it, the version, the changelog and release notes, and the checklist with real results. Don't deploy."

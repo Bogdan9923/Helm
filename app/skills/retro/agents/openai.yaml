@@ -1,0 +1,4 @@
+interface:
+  display_name: "retro"
+  short_description: "Turn what happened into a few lessons, from evidence"
+  default_prompt: "Use $retro to look back on this work from its evidence, and propose at most five lessons as project rules or follow-up items. Write nothing until I agree."

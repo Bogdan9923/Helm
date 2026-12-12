@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "description": "Strict-profile filesystem allowlist (HARD-002). Only the user may change grants. Anything not listed is denied.",
+  "default_access": "deny",
+  "entries": [
+    {
+      "id": "current-project",
+      "path": "${PROJECT_ROOT}",
+      "scope": "tree",
+      "permissions": {"read": true, "write": true, "edit": true, "delete": true, "execute": true},
+      "purpose": "The project the user named for this task."
+    }
+  ]
+}

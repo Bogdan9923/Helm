@@ -1,0 +1,4 @@
+interface:
+  display_name: "debug"
+  short_description: "Find root causes, and fix small ones"
+  default_prompt: "Use $debug to find the cause of this problem. Fix it if the cause is confirmed and the fix is small; otherwise save the diagnosis and tell me the route you recommend."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "plan"
+  short_description: "Design a change before coding it, in small steps"
+  default_prompt: "Use $plan to turn this task into one plan of small, checkable steps, and check blocking decisions with me."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "document"
+  short_description: "Write user and operator docs, each sample run first"
+  default_prompt: "Use $document to write or update the documentation for this. Run every command before writing it down and leave a map of what exists and what is missing."

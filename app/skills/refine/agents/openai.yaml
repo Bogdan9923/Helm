@@ -1,0 +1,4 @@
+interface:
+  display_name: "refine"
+  short_description: "Settle what a feature should do, in plain language"
+  default_prompt: "Use $refine to talk through this idea with me and write one clear, non-technical spec."

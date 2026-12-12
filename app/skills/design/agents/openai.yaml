@@ -1,0 +1,4 @@
+interface:
+  display_name: "design"
+  short_description: "Design what people see: flows, states and wording"
+  default_prompt: "Use $design to design what people see and do for this change: flows, every state and the real wording, reusing what the project already has."

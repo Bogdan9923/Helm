@@ -1,0 +1,4 @@
+interface:
+  display_name: "review"
+  short_description: "Check finished work against its intent, as deeply as it needs"
+  default_prompt: "Use $review to check this work against its spec and plan, and give me the findings with the next step for each."

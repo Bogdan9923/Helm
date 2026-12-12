@@ -1,0 +1,18 @@
+Helm
+====
+
+Start it: double-click Helm.bat (Windows), helm.command (macOS) or helm.sh (Linux).
+A small window opens and Helm opens in your browser. Keep the window open while you
+use Helm; closing it stops Helm.
+
+Helm needs, on this computer:
+  1. Python 3.8 or newer (https://www.python.org/downloads/; on Windows tick
+     "Add python.exe to PATH" while installing).
+  2. Git (https://git-scm.com/downloads).
+  3. Claude Code or Codex, installed and signed in with your own account.
+     Helm drives them; the work it does uses your plan.
+
+Helm only answers on this computer (127.0.0.1). Each project's chats stay in that
+project's .ai-work folder. Helm's own data (your project list, your own rules and
+skills) is in %LOCALAPPDATA%\Helm on Windows, ~/Library/Application Support/Helm on
+macOS and ~/.local/share/helm-app on Linux. Settings you save stay in this folder.
