@@ -3,7 +3,7 @@
 Claude Code runs this when a tool call needs approval. It forwards the request to the app, which shows Allow
 and Deny buttons in the chat, waits for your click, and prints Claude Code's decision. If the app can't be
 reached or nobody answers in time, the call is denied, never allowed.
-Env: AI_RULES_APP_URL, AI_RULES_APP_TOKEN, AI_RULES_CHAT (set by the app for the chat's Claude process).
+Env: HELM_APP_URL, HELM_APP_TOKEN, HELM_CHAT (set by the app for the chat's Claude process).
 """
 import json
 import os
@@ -23,7 +23,7 @@ def main() -> None:
         request = json.loads(sys.stdin.read() or "{}")
     except ValueError:
         request = {}
-    url, token, chat = (os.environ.get(k, "") for k in ("AI_RULES_APP_URL", "AI_RULES_APP_TOKEN", "AI_RULES_CHAT"))
+    url, token, chat = (os.environ.get(k, "") for k in ("HELM_APP_URL", "HELM_APP_TOKEN", "HELM_CHAT"))
     if not url or not token:
         return decide("deny", "Helm isn't running to approve this.")
     body = json.dumps({"chat": chat, "tool_name": request.get("tool_name"), "tool_input": request.get("tool_input"),

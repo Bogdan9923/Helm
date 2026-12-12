@@ -56,7 +56,7 @@ class Policy:
     # the work itself.
     cell_mode: str = "worker"
     cell_supervisor_level: str = "high"
-    subagents: bool = True  # give each session the ai-rules explorer, implementer and reviewer (runner/subagents.py)
+    subagents: bool = True  # give each session the Helm explorer, implementer and reviewer (runner/subagents.py)
 
     @classmethod
     def from_config(cls, cfg: dict, **overrides) -> "Policy":
@@ -188,7 +188,7 @@ class Relay:
         self.paths.run.mkdir(parents=True, exist_ok=True)
         ignore = self.paths.run.parent / ".gitignore"
         if not ignore.exists():
-            ignore.write_text("# ai-rules relay run records (local only)\n*\n", encoding="utf-8")
+            ignore.write_text("# Helm relay run records (local only)\n*\n", encoding="utf-8")
         atomic_write(self.paths.run_json, json.dumps(self.run, indent=2, default=str, allow_nan=False))
         atomic_write(self.paths.board, self.board())
 

@@ -7,7 +7,7 @@ metadata:
 
 # Retro
 
-Learn from what happened, so the next task goes better. Output: `tasks/<task>/retro.md`, from [the template](assets/retro.md). Sizes, stops, files and words: `.ai-rules/guides/workflow.md`.
+Learn from what happened, so the next task goes better. Output: `tasks/<task>/retro.md`, from [the template](assets/retro.md). Sizes, stops, files and words: `.helm/guides/workflow.md`.
 
 ## 1. Gather the evidence
 

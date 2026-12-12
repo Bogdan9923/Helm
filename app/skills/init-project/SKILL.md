@@ -9,7 +9,7 @@ metadata:
 
 Give future agents a head start on this project: an accurate map, the real commands and the owner's intent. The steps run in order: **discover → document → interview → research → write rules → verify**. This usually spans a conversation with the owner. Save progress at each step so it can resume.
 
-If `.ai-rules/core/CORE.md` isn't already in your context, read it first.
+If `.helm/core/CORE.md` isn't already in your context, read it first.
 
 ## Boundaries
 
@@ -29,7 +29,7 @@ Determine the stack and versions, the architecture, the subprojects, and the bui
 
 ## 2. Document
 
-Create `project-agentic-documentation/` (or the existing equivalent) as described in `.ai-rules/guides/project-docs.md`, using `.ai-rules/templates/project-docs.md`. Write real content as you go, not empty pages:
+Create `project-agentic-documentation/` (or the existing equivalent) as described in `.helm/guides/project-docs.md`, using `.helm/templates/project-docs.md`. Write real content as you go, not empty pages:
 
 - `README.md` (index plus coverage)
 - `overview.md`
@@ -64,7 +64,7 @@ Create these files:
 
   Ground each rule in evidence, an owner answer or research. Keep it under about 600 words. The skills read this file, so put project specifics here, not in copies of the skills.
 
-Then add a short block to the project's agent instruction file: `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code. Use [the block](assets/project-block.md) and keep the existing content. Check for override files (for Codex, `AGENTS.override.md` takes precedence).
+Then add a short block to the project's agent instruction file: `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code. Use [the block](assets/project-block.md) and keep the existing content. If the file already has an older block between `<!-- ai-rules:project:begin -->` and `<!-- ai-rules:project:end -->`, replace that one. Check for override files (for Codex, `AGENTS.override.md` takes precedence).
 
 ## 6. Verify and hand off
 

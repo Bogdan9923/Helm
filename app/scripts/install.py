@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install ai-rules into a project (standard library only, Python 3.8+).
+"""Install Helm into a project (standard library only, Python 3.8+).
 
 Examples:
   python scripts/install.py --project ~/code/myapp
@@ -8,27 +8,27 @@ Examples:
   python scripts/install.py --project ~/code/myapp --uninstall
 
 What it does (all inside the project folder; nothing global):
-  1. copies core/, guides/, templates/ to <project>/.ai-rules/
+  1. copies core/, guides/, templates/ to <project>/.helm/
   2. copies the skills to the client's skill folder
      (Codex: .agents/skills/, Claude Code: .claude/skills/)
   3. adds a managed block to AGENTS.md (Codex) and/or CLAUDE.md (Claude Code)
   4. writes the client's native permission settings for the profile
      (.codex/config.toml or .claude/settings.json); your own settings are kept
   --uninstall removes everything above, including only the settings it added
-  5. strict profile only: writes .ai-rules/permissions.json
+  5. strict profile only: writes .helm/permissions.json
   6. creates .ai-work/ (agents' writable work folder) with a .gitignore for scratch and run records
-  7. adds subagents for your own sessions: ai-rules-explorer (cheapest model, read-only search),
-     ai-rules-implementer and ai-rules-reviewer, plus the reviewer's stronger form for hard work, the
-     review skill's two debating reviewers ai-rules-critic and ai-rules-conservative (your session's
+  7. adds subagents for your own sessions: helm-explorer (cheapest model, read-only search),
+     helm-implementer and helm-reviewer, plus the reviewer's stronger form for hard work, the
+     review skill's two debating reviewers helm-critic and helm-conservative (your session's
      model), in .claude/agents/ (Claude Code)
      and/or .codex/agents/ (Codex). Files you edited or wrote yourself are never replaced or removed.
      --no-subagents leaves them out.
-  8. strict profile with --native-permissions (opt-in, preview): maps .ai-rules/permissions.json onto each
+  8. strict profile with --native-permissions (opt-in, preview): maps .helm/permissions.json onto each
      client's own enforcement, a Codex permission profile and Claude Code Read/Edit rules
      (scripts/native_permissions.py). Rerun the installer after you change permissions.json.
   9. --toggles FILE (written by the web app, scripts/catalog.py): leaves switched-off rules and skills out of
-     the project's copy and adds the user's own rules (.ai-rules/user-rules.md) and skills. It is kept as
-     .ai-rules/toggles.json, so a later reinstall without --toggles keeps the same choices.
+     the project's copy and adds the user's own rules (.helm/user-rules.md) and skills. It is kept as
+     .helm/toggles.json, so a later reinstall without --toggles keeps the same choices.
 """
 from __future__ import annotations
 
@@ -46,11 +46,17 @@ PROFILES = ("beginner", "standard", "strict")
 CLIENTS = ("codex", "claude-code")
 SKILL_DIRS = {"codex": ".agents/skills", "claude-code": ".claude/skills"}
 INSTRUCTION_FILES = {"codex": "AGENTS.md", "claude-code": "CLAUDE.md"}
-BEGIN, END = "<!-- ai-rules:begin -->", "<!-- ai-rules:end -->"
-MARKER = ".ai-rules-managed"
+BEGIN, END = "<!-- helm:begin -->", "<!-- helm:end -->"
+MARKER = ".helm-managed"
+RULES_DIR = ".helm"
+# Before W-56 the package was called ai-rules: an install from then is recognised and moved over.
+LEGACY_DIR = ".ai-rules"
+LEGACY_BEGIN, LEGACY_END = "<!-- ai-rules:begin -->", "<!-- ai-rules:end -->"
+LEGACY_MARKER = ".ai-rules-managed"
+LEGACY_WORK_GITIGNORE = "# ai-rules work folder\nscratch/\nruns/\nwt/\nrelay-consent.json\n"
 # Agents write task files in tasks/ and .ai-work/: Codex's workspace-write sandbox keeps .agents/,
 # .codex/ and .git/ read-only. Project rules in .ai-work/project/ are meant to be committed.
-WORK_GITIGNORE = "# ai-rules work folder\nscratch/\nruns/\nwt/\nrelay-consent.json\n"
+WORK_GITIGNORE = "# Helm work folder\nscratch/\nruns/\nwt/\nrelay-consent.json\n"
 COPIED_DIRS = ("core", "guides", "templates")
 AGENT_DIRS = {"codex": ".codex/agents", "claude-code": ".claude/agents"}
 LIST_KEYS = ("allow", "ask", "deny", "additionalDirectories")  # Claude Code `permissions` keys we add to
@@ -121,10 +127,10 @@ def block_text(client: str, profile: str, toggles: dict | None = None) -> str:
     user = catalog.user_rules_text(toggles.get("user_rules") or [])
     styles = [s for s in toggles.get("styles") or [] if catalog.style_text(s)]
     if client == "claude-code":
-        extra = ([".ai-rules/user-rules.md"] if user else []) + [f".ai-rules/core/styles/{s}.md" for s in styles]
+        extra = ([".helm/user-rules.md"] if user else []) + [f".helm/core/styles/{s}.md" for s in styles]
         if extra:
-            text = text.replace(f"@.ai-rules/core/profiles/{profile}.md",
-                                f"@.ai-rules/core/profiles/{profile}.md" + "".join(f"\n@{e}" for e in extra))
+            text = text.replace(f"@.helm/core/profiles/{profile}.md",
+                                f"@.helm/core/profiles/{profile}.md" + "".join(f"\n@{e}" for e in extra))
     else:
         inline = "\n\n".join(([user.strip()] if user else []) + [catalog.style_text(s) for s in styles])
         if inline:
@@ -135,7 +141,9 @@ def block_text(client: str, profile: str, toggles: dict | None = None) -> str:
 
 def load_toggles(path: str | None, project: Path) -> dict:
     """--toggles FILE, or the choices kept from the last install; {} when there are none."""
-    src = Path(path) if path else project / ".ai-rules" / "toggles.json"
+    src = Path(path) if path else project / RULES_DIR / "toggles.json"
+    if not path and not src.exists():
+        src = project / LEGACY_DIR / "toggles.json"  # kept from an install before the rename (W-56)
     if not src.exists():
         if path:
             raise ValueError(f"no toggles file at {src}")
@@ -146,7 +154,28 @@ def load_toggles(path: str | None, project: Path) -> dict:
     return data
 
 
+def managed(skill_dir: Path) -> bool:
+    return (skill_dir / MARKER).exists() or (skill_dir / LEGACY_MARKER).exists()
+
+
+def modern_markers(text: str) -> str:
+    """An instruction file from before W-56: its block's ai-rules markers read as Helm's."""
+    if LEGACY_BEGIN in text and LEGACY_END in text and BEGIN not in text:
+        return text.replace(LEGACY_BEGIN, BEGIN, 1).replace(LEGACY_END, END, 1)
+    return text
+
+
+def migrate_legacy(project: Path, plan: Plan) -> None:
+    """Move an install from before W-56 (.ai-rules/) to .helm/, keeping the user's permissions and choices."""
+    old, new = project / LEGACY_DIR, project / RULES_DIR
+    if old.is_dir() and not new.exists():
+        plan.note(f"move   the earlier install's folder: {old} -> {new}")
+        if not plan.dry:
+            shutil.move(str(old), str(new))
+
+
 def merge_block(existing: str, block: str) -> str:
+    existing = modern_markers(existing)
     if BEGIN in existing and END in existing:
         head, rest = existing.split(BEGIN, 1)
         _, tail = rest.split(END, 1)
@@ -156,6 +185,7 @@ def merge_block(existing: str, block: str) -> str:
 
 
 def strip_block(existing: str) -> str:
+    existing = modern_markers(existing)
     if BEGIN in existing and END in existing:
         head, rest = existing.split(BEGIN, 1)
         _, tail = rest.split(END, 1)
@@ -205,7 +235,7 @@ def _sha(text: str) -> str:
 
 
 def agent_files(client: str) -> dict:
-    """{file name: text} for the ai-rules subagents (runner/subagents.py), in the client's own format.
+    """{file name: text} for the Helm subagents (runner/subagents.py), in the client's own format.
     Interactive sessions have no effort level: the explorer uses the `min` model, the others inherit yours."""
     sys.path.insert(0, str(PKG))
     from runner import effort as ef, subagents as sa
@@ -222,7 +252,7 @@ def agent_files(client: str) -> dict:
                 lines.append(f"model = {json.dumps(s['model'])}")
             if s.get("effort"):
                 lines.append(f"model_reasoning_effort = {json.dumps(s['effort'])}")
-            out[f"{d['name']}.toml"] = "# Installed by ai-rules. Edit freely: an edited file is never replaced or removed.\n" \
+            out[f"{d['name']}.toml"] = "# Installed by Helm. Edit freely: an edited file is never replaced or removed.\n" \
                 + "\n".join(lines) + "\n"
         else:
             head = [f"name: {d['name']}", f"description: {json.dumps(d['description'])}"]
@@ -250,10 +280,14 @@ def install_agents(project: Path, client: str, previous: dict, record: dict, pla
                 continue
         plan.write(path, text, f"subagent {name} ({client})")
         mine[rel] = _sha(text)
+    for rel, digest in before.items():  # the last install's agents that aren't wanted now (e.g. the ai-rules-* names)
+        path = project / rel
+        if rel not in mine and path.is_file() and _sha(path.read_text(encoding="utf-8")) == digest:
+            plan.remove(path, f"subagent {path.name} ({client}), no longer installed")
 
 
 def remove_agents(project: Path, client: str, record: dict, plan: Plan) -> None:
-    """Remove only the subagent files ai-rules wrote and nobody changed since."""
+    """Remove only the subagent files Helm wrote and nobody changed since."""
     for rel, digest in ((record.get("agents") or {}).get(client) or {}).items():
         path = project / rel
         if path.is_file():
@@ -266,7 +300,9 @@ def remove_agents(project: Path, client: str, record: dict, plan: Plan) -> None:
 
 
 def load_record(project: Path) -> dict:
-    path = project / ".ai-rules" / "installed.json"
+    path = project / RULES_DIR / "installed.json"
+    if not path.exists():
+        path = project / LEGACY_DIR / "installed.json"  # a dry run or an uninstall before the move
     if path.exists():
         try:
             return json.loads(path.read_text(encoding="utf-8"))
@@ -284,14 +320,18 @@ def remove_empty(path: Path, plan: Plan, project: Path) -> None:
 
 
 def is_our_codex(text: str, record: dict) -> bool:
-    """A .codex/config.toml ai-rules wrote: one of the templates, or the native file this install generated."""
-    return text in codex_templates() or (bool(record.get("codex_config_sha")) and _sha(text) == record["codex_config_sha"])
+    """A .codex/config.toml Helm wrote: one of the templates, or the native file this install generated."""
+    if bool(record.get("codex_config_sha")) and _sha(text) == record["codex_config_sha"]:
+        return True
+    if text.startswith("# ai-rules:"):  # a template written before W-56
+        text = text.replace("# ai-rules:", "# Helm:", 1)
+    return text in codex_templates()
 
 
 def _native_entries(project: Path, plan: Plan) -> list[dict]:
     """permissions.json as it will be after this install (written just before, or the user's own)."""
     import native_permissions as npm
-    target = project / ".ai-rules" / "permissions.json"
+    target = project / RULES_DIR / "permissions.json"
     if target.exists():
         return npm.load(project)
     local = load_local().get("permissions")
@@ -334,30 +374,31 @@ def codex_templates() -> set[str]:
 
 
 def remove_client(project: Path, client: str, record: dict, plan: Plan) -> None:
-    """Undo everything ai-rules installed for one client."""
+    """Undo everything Helm installed for one client."""
     inst = project / INSTRUCTION_FILES[client]
     if inst.exists():
-        text = inst.read_text(encoding="utf-8")
+        text = modern_markers(inst.read_text(encoding="utf-8"))
         if BEGIN in text and END in text:
             stripped = strip_block(text)
             if stripped.strip():
                 plan.write(inst, stripped, f"rules block removed ({client})")
             else:
-                plan.remove(inst, f"{inst.name} (contained only the ai-rules block)")
+                plan.remove(inst, f"{inst.name} (contained only the Helm block)")
     remove_agents(project, client, record, plan)
     skill_root = project / SKILL_DIRS[client]
     if skill_root.exists():
         for d in skill_root.iterdir():
-            if (d / MARKER).exists():
+            if managed(d):
                 plan.remove(d, f"skill {d.name} ({client})")
         if not plan.dry:
             remove_empty(skill_root, plan, project)
     if client == "codex":
-        for alt in (project / ".codex").glob("config.ai-rules.*.toml"):
-            plan.remove(alt, "suggested Codex settings")
+        for pattern in ("config.helm.*.toml", "config.ai-rules.*.toml"):
+            for alt in (project / ".codex").glob(pattern):
+                plan.remove(alt, "suggested Codex settings")
         cfg = project / ".codex" / "config.toml"
         if cfg.exists() and is_our_codex(cfg.read_text(encoding="utf-8"), record):
-            plan.remove(cfg, "Codex settings written by ai-rules")
+            plan.remove(cfg, "Codex settings written by Helm")
         if not plan.dry:
             remove_empty(project / ".codex", plan, project)
     else:
@@ -370,9 +411,9 @@ def remove_client(project: Path, client: str, record: dict, plan: Plan) -> None:
                 print(f"NOTE: {settings} isn't valid JSON; left unchanged.")
             else:
                 if cleaned:
-                    plan.write(settings, json.dumps(cleaned, indent=2) + "\n", "Claude Code permissions (ai-rules entries removed)")
+                    plan.write(settings, json.dumps(cleaned, indent=2) + "\n", "Claude Code permissions (Helm entries removed)")
                 else:
-                    plan.remove(settings, "Claude Code settings written by ai-rules")
+                    plan.remove(settings, "Claude Code settings written by Helm")
         if not plan.dry:
             remove_empty(project / ".claude", plan, project)
 
@@ -383,7 +424,8 @@ def install(project: Path, clients: list[str], profile: str, plan: Plan, force: 
     toggles = toggles or {}
     off = set(toggles.get("disabled") or [])
     warnings: list[str] = []
-    rules_dir = project / ".ai-rules"
+    migrate_legacy(project, plan)
+    rules_dir = project / RULES_DIR
     previous = load_record(project)
     record: dict = {"version": version(), "profile": profile, "clients": clients}
     if native:
@@ -409,7 +451,7 @@ def install(project: Path, clients: list[str], profile: str, plan: Plan, force: 
     elif (rules_dir / "toggles.json").exists():
         plan.remove(rules_dir / "toggles.json", "your rule and skill choices (none now)")
     work_ignore = project / ".ai-work" / ".gitignore"
-    if not work_ignore.exists():
+    if not work_ignore.exists() or work_ignore.read_text(encoding="utf-8") == LEGACY_WORK_GITIGNORE:
         plan.write(work_ignore, WORK_GITIGNORE, "work folder for agents (scratch, runs, worktrees ignored)")
     plan.write(rules_dir / "VERSION", f"{version()}\nprofile: {profile}\nclients: {', '.join(clients)}\n", "version stamp")
 
@@ -442,11 +484,11 @@ def install(project: Path, clients: list[str], profile: str, plan: Plan, force: 
         for src, what in wanted:
             dst = skill_root / src.name
             if what == "skill" and f"skill.{src.name}" in off:
-                if (dst / MARKER).exists():
+                if managed(dst):
                     plan.remove(dst, f"skill {src.name} ({client}), switched off")
                 continue
-            if dst.exists() and not (dst / MARKER).exists() and not force:
-                warnings.append(f"skipped skill '{src.name}': {dst} exists and isn't managed by ai-rules (use --force to replace)")
+            if dst.exists() and not managed(dst) and not force:
+                warnings.append(f"skipped skill '{src.name}': {dst} exists and isn't managed by Helm (use --force to replace)")
                 continue
             plan.copytree(src, dst, f"{what} {src.name} ({client})")
             if not plan.dry:
@@ -454,7 +496,7 @@ def install(project: Path, clients: list[str], profile: str, plan: Plan, force: 
         keep = {src.name for src, _ in wanted}
         if skill_root.is_dir():  # your skills you removed or switched off since the last install
             for d in skill_root.iterdir():
-                if (d / MARKER).exists() and d.name not in keep:
+                if managed(d) and d.name not in keep:
                     plan.remove(d, f"skill {d.name} ({client}), no longer enabled")
 
         if subagents:
@@ -463,9 +505,9 @@ def install(project: Path, clients: list[str], profile: str, plan: Plan, force: 
             remove_agents(project, client, previous, plan)
 
         inst = project / INSTRUCTION_FILES[client]
-        existing = inst.read_text(encoding="utf-8") if inst.exists() else ""
+        existing = modern_markers(inst.read_text(encoding="utf-8")) if inst.exists() else ""
         if (BEGIN in existing) != (END in existing):
-            warnings.append(f"{inst.name} has only one of the ai-rules markers, so it was left unchanged. Fix it by hand and rerun.")
+            warnings.append(f"{inst.name} has only one of the Helm markers, so it was left unchanged. Fix it by hand and rerun.")
         else:
             plan.write(inst, merge_block(existing, block_text(client, profile, toggles)), f"rules block ({client})")
 
@@ -476,7 +518,7 @@ def install(project: Path, clients: list[str], profile: str, plan: Plan, force: 
                 ours = native_codex(project, plan, warnings)
                 record["codex_config_sha"] = _sha(ours)
             if cfg.exists() and not force and not is_our_codex(cfg.read_text(encoding="utf-8"), previous):
-                alt = project / ".codex" / f"config.ai-rules.{profile}.toml"
+                alt = project / ".codex" / f"config.helm.{profile}.toml"
                 plan.write(alt, ours, "suggested Codex settings (your config.toml was kept)")
                 warnings.append(f"Codex: {cfg} already exists, so it was kept. Compare it with {alt.name} and merge by hand.")
             else:
@@ -504,7 +546,7 @@ def install(project: Path, clients: list[str], profile: str, plan: Plan, force: 
     print()
     for w in warnings:
         print("NOTE: " + w)
-    print(f"\n{'Would install' if plan.dry else 'Installed'} ai-rules {version()} (profile: {profile}) into {project}")
+    print(f"\n{'Would install' if plan.dry else 'Installed'} Helm {version()} (profile: {profile}) into {project}")
     if not plan.dry:
         print("Start a new agent session in that folder. To remove: add --uninstall.")
     return 0
@@ -514,33 +556,37 @@ def uninstall(project: Path, plan: Plan) -> int:
     record = load_record(project)
     for client in CLIENTS:
         remove_client(project, client, record, plan)
-    perms = project / ".ai-rules" / "permissions.json"
+    perms = project / RULES_DIR / "permissions.json"
+    if not perms.exists():
+        perms = project / LEGACY_DIR / "permissions.json"
     if perms.exists():
-        backup = project / "ai-rules-permissions.backup.json"
+        backup = project / "helm-permissions.backup.json"
         plan.write(backup, perms.read_text(encoding="utf-8"), "backup of your strict-profile permissions")
     work_ignore = project / ".ai-work" / ".gitignore"
-    if work_ignore.exists() and work_ignore.read_text(encoding="utf-8") == WORK_GITIGNORE:
+    if work_ignore.exists() and work_ignore.read_text(encoding="utf-8") in (WORK_GITIGNORE, LEGACY_WORK_GITIGNORE):
         plan.remove(work_ignore, "work-folder .gitignore")
         if not plan.dry:
             remove_empty(project / ".ai-work", plan, project)
-    plan.remove(project / ".ai-rules", "package copy")
-    print("\nai-rules removed. Settings you added yourself were kept.")
+    plan.remove(project / RULES_DIR, "package copy")
+    if (project / LEGACY_DIR).is_dir():
+        plan.remove(project / LEGACY_DIR, "package copy from before the rename")
+    print("\nHelm removed. Settings you added yourself were kept.")
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     local = load_local()
-    ap = argparse.ArgumentParser(description="Install ai-rules into a project.")
+    ap = argparse.ArgumentParser(description="Install Helm into a project.")
     ap.add_argument("--project", required=True, help="project folder to install into")
     ap.add_argument("--client", choices=CLIENTS + ("both",), default=local.get("client", "codex"))
     ap.add_argument("--profile", choices=PROFILES, default=local.get("profile", "standard"))
     ap.add_argument("--dry-run", action="store_true", help="show what would change, write nothing")
     ap.add_argument("--force", action="store_true", help="replace unmanaged skills and existing settings")
-    ap.add_argument("--uninstall", action="store_true", help="remove everything ai-rules installed")
+    ap.add_argument("--uninstall", action="store_true", help="remove everything Helm installed")
     ap.add_argument("--native-permissions", action="store_true",
                     help="strict profile: enforce permissions.json with each client's own rules (preview)")
     ap.add_argument("--no-subagents", action="store_true",
-                    help="don't add the ai-rules subagents (explorer, implementer, reviewer, critic, conservative)")
+                    help="don't add the Helm subagents (explorer, implementer, reviewer, critic, conservative)")
     ap.add_argument("--toggles", help="JSON file: rules and skills to switch off, your own rules and skills "
                                       "(written by the web app; see scripts/catalog.py)")
     args = ap.parse_args(argv)
@@ -550,14 +596,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {project} is not a folder", file=sys.stderr)
         return 2
     if project == PKG or PKG in project.parents:
-        print("error: install into a project, not into the ai-rules package itself", file=sys.stderr)
+        print("error: install into a project, not into the Helm package itself", file=sys.stderr)
         return 2
     plan = Plan(args.dry_run)
     if args.uninstall:
         return uninstall(project, plan)
     clients = list(CLIENTS) if args.client == "both" else [args.client]
     if args.native_permissions and args.profile != "strict":
-        print("error: --native-permissions is for the strict profile (it enforces .ai-rules/permissions.json)",
+        print("error: --native-permissions is for the strict profile (it enforces .helm/permissions.json)",
               file=sys.stderr)
         return 2
     try:

@@ -4,7 +4,7 @@ For work that spans sessions or phases, or may be interrupted. Trivial single-pa
 
 ## The record
 
-Keep one file per task: `tasks/<task>/state.md`, using `.ai-rules/templates/task-state.md` (a session the runner started uses the path in its brief). It's an internal checkpoint. Each skill still produces its own document in the same folder, such as `plan.md`. The state file links to those documents and doesn't duplicate them.
+Keep one file per task: `tasks/<task>/state.md`, using `.helm/templates/task-state.md` (a session the runner started uses the path in its brief). It's an internal checkpoint. Each skill still produces its own document in the same folder, such as `plan.md`. The state file links to those documents and doesn't duplicate them.
 
 Update it at natural checkpoints: a phase is done, you're waiting for the user, something blocks you, or you're about to stop. Record:
 

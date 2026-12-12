@@ -52,7 +52,7 @@ ROLES = {
         "plan should handle it. Rank the risks, most serious first."),
 }
 CLAIMS = (" Mark each finding confirmed (you saw it), likely or suspected, and say what you didn't check "
-          "(.ai-rules/guides/workflow.md).")
+          "(.helm/guides/workflow.md).")
 ROLES = {role: (topic, job + CLAIMS) for role, (topic, job) in ROLES.items()}
 
 
@@ -142,14 +142,14 @@ def create_new_app(folder: Path, line: str) -> list[str]:
     notes = []
     if _git(["init", "-q"], folder).returncode != 0:
         raise ValueError(f"git init failed in {folder}")
-    (folder / "README.md").write_text(f"# {folder.name}\n\nBuilt by an ai-rules one-shot run from this request:\n\n"
+    (folder / "README.md").write_text(f"# {folder.name}\n\nBuilt by a Helm one-shot run from this request:\n\n"
                                       f"> {line}\n", encoding="utf-8")
     _git(["add", "README.md"], folder)
     r = _git(["commit", "-q", "-m", "Start: the one-shot request"], folder)
     if r.returncode != 0:  # no git identity on this machine: commit this first commit under a local one
-        r = _git(["-c", "user.name=ai-rules one-shot", "-c", "user.email=oneshot@localhost", "commit", "-q",
+        r = _git(["-c", "user.name=Helm one-shot", "-c", "user.email=oneshot@localhost", "commit", "-q",
                   "-m", "Start: the one-shot request"], folder)
-        notes.append("git has no user name or email here, so the first commit uses 'ai-rules one-shot'")
+        notes.append("git has no user name or email here, so the first commit uses 'Helm one-shot'")
     if r.returncode != 0:
         raise ValueError(f"the first commit failed: {r.stderr.strip()[-300:]}")
     from . import trust  # the runner made this folder: let Claude Code honour its allow-list (W-37, W-49)

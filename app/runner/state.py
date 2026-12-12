@@ -15,7 +15,7 @@ from pathlib import Path
 
 PKG = Path(__file__).resolve().parent.parent
 PACKET_MAX_CHARS = 14000  # roughly 3.5k tokens; a size test keeps typical packets under this
-SKIP_DIRS = {".git", ".agents", ".ai-rules", ".ai-work", "node_modules", "__pycache__", ".venv", "venv"}
+SKIP_DIRS = {".git", ".agents", ".helm", ".ai-rules", ".ai-work", "node_modules", "__pycache__", ".venv", "venv"}
 WORK_DIR = ".ai-work"  # everything the runner and agents write; .agents/ is read-only under Codex
 
 SECRET_PATTERNS = [

@@ -7,7 +7,7 @@ metadata:
 
 # Document
 
-Write docs people can follow and trust. Output: pages in the project's docs folder, and a map, `docs-map.md`, from [the template](assets/docs-map.md), next to them. Sizes, stops, files and words: `.ai-rules/guides/workflow.md`. Style: `.ai-rules/guides/writing.md`.
+Write docs people can follow and trust. Output: pages in the project's docs folder, and a map, `docs-map.md`, from [the template](assets/docs-map.md), next to them. Sizes, stops, files and words: `.helm/guides/workflow.md`. Style: `.helm/guides/writing.md`.
 
 ## 1. Know the reader and what exists
 

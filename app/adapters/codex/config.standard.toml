@@ -1,4 +1,4 @@
-# ai-rules: Codex settings for the standard profile (default).
+# Helm: Codex settings for the standard profile (default).
 # Codex applies a project's .codex/config.toml only when the project is trusted.
 sandbox_mode = "workspace-write"
 approval_policy = "on-request"

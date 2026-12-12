@@ -1,4 +1,4 @@
-# ai-rules: Codex settings for the strict profile.
+# Helm: Codex settings for the strict profile.
 # "on-request": Codex asks before anything that leaves the sandbox. Writes stay inside the project, and
 # network is off. ("untrusted" was retired: Codex 0.166.0 refuses to load a config that sets it.)
 # Codex applies a project's .codex/config.toml only when the project is trusted.

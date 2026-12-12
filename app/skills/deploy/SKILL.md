@@ -7,7 +7,7 @@ metadata:
 
 # Deploy
 
-Get a release out safely and repeatably. Output: a runbook, from [the template](assets/runbook.md), in the project's docs (`docs/deploy.md` unless the project has a place for it). Sizes, stops, files and words: `.ai-rules/guides/workflow.md`.
+Get a release out safely and repeatably. Output: a runbook, from [the template](assets/runbook.md), in the project's docs (`docs/deploy.md` unless the project has a place for it). Sizes, stops, files and words: `.helm/guides/workflow.md`.
 
 **By default you write instructions and run nothing that deploys.** A deploy, a migration on shared data, or any change to a live environment runs only when the user, in this conversation, approves that environment for this run. An approval for staging isn't one for production, and last time's approval isn't this time's.
 

@@ -9,6 +9,8 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
+from runner import projectdir
+
 from . import store
 
 PKG = Path(__file__).resolve().parents[2]
@@ -100,7 +102,7 @@ def _commit(cwd: Path, message: str) -> None:
 
 
 def install(path: Path, profile: str, client: str, toggles: dict | None = None) -> str:
-    """Install (or update) ai-rules into the project with the installer; returns its output. `toggles`: the
+    """Install (or update) Helm into the project with the installer; returns its output. `toggles`: the
     rules and skills switched off and the user's own ones (library.toggles_for); None = the global choices."""
     if toggles is None:
         from . import library
@@ -108,7 +110,7 @@ def install(path: Path, profile: str, client: str, toggles: dict | None = None) 
     args = [sys.executable, str(PKG / "scripts" / "install.py"), "--project", str(path), "--client", client,
             "--profile", profile]
     tmp = None
-    if any(toggles.values()) or (Path(path) / ".ai-rules" / "toggles.json").exists():
+    if any(toggles.values()) or (projectdir.rules_dir(path) / "toggles.json").exists():
         tmp = store.home() / f"toggles-{uuid.uuid4().hex[:8]}.json"
         store.write_json(tmp, toggles)
         args += ["--toggles", str(tmp)]
@@ -130,7 +132,7 @@ def _check(profile: str, client: str) -> None:
 
 
 def create(name: str, parent: str, profile: str, client: str, description: str = "") -> dict:
-    """A fresh project: a new folder, git init, a README, ai-rules installed, two commits."""
+    """A fresh project: a new folder, git init, a README, Helm installed, two commits."""
     _check(profile, client)
     name = (name or "").strip()
     if not name or not re.match(r"^[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}$", name):
@@ -154,14 +156,14 @@ def create(name: str, parent: str, profile: str, client: str, description: str =
                                       encoding="utf-8")
     _commit(folder, "Start the project")
     install(folder, profile, client)
-    _commit(folder, "Add Helm's rules and skills (ai-rules)")
+    _commit(folder, "Add Helm's rules and skills")
     from runner import trust  # the app made this folder: let Claude Code honour its allow-list (W-37)
     trust.trust(folder)
     return _register(folder, name, profile, client, "new", needs_init=False)
 
 
 def add_existing(path: str, profile: str, client: str) -> dict:
-    """An existing folder: ai-rules installed (merged with what's there); the first chat runs init-project."""
+    """An existing folder: Helm installed (merged with what's there); the first chat runs init-project."""
     _check(profile, client)
     folder = Path(path or "").expanduser()
     if not path or not folder.is_absolute() or not folder.is_dir():

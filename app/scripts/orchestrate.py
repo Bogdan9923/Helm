@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ai-rules runner — relay mode (M1) and army mode (M2 v1). Standard library only, Python 3.10+.
+"""Helm runner — relay mode (M1) and army mode (M2 v1). Standard library only, Python 3.10+.
 
   python scripts/orchestrate.py probe
   python scripts/orchestrate.py run --project PATH [--providers codex,claude] [--check "pytest -q"] "task text"
@@ -34,20 +34,21 @@ from runner import council as cn  # noqa: E402
 from runner import drivers as dv  # noqa: E402
 from runner.console import ConsoleUI  # noqa: E402
 from runner import effort as ef  # noqa: E402
+from runner import projectdir  # noqa: E402
 from runner.brain import Brain  # noqa: E402
 from runner.relay import Policy, Relay  # noqa: E402
 from runner.state import render  # noqa: E402
 
 
 def load_config() -> dict:
-    path = Path(os.environ.get("AI_RULES_LOCAL_CONFIG") or PKG / "config" / "local.json")
+    path = Path(os.environ.get("HELM_LOCAL_CONFIG") or PKG / "config" / "local.json")
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8")).get("relay", {}) or {}
     return {}
 
 
 def project_profile(project: Path) -> str:
-    rec = project / ".ai-rules" / "installed.json"
+    rec = projectdir.rules_dir(project) / "installed.json"
     if rec.exists():
         try:
             return json.loads(rec.read_text(encoding="utf-8")).get("profile", "standard")
@@ -330,7 +331,7 @@ def host_provider(cfg, project: Path | None = None) -> tuple[str | None, str]:
         return cfg["provider"], "relay.provider in config/local.json"
     if project is not None:
         try:
-            clients = json.loads((project / ".ai-rules" / "installed.json").read_text(encoding="utf-8")).get("clients", [])
+            clients = json.loads((projectdir.rules_dir(project) / "installed.json").read_text(encoding="utf-8")).get("clients", [])
         except (OSError, ValueError):
             clients = []
         if len(clients) == 1:
@@ -709,7 +710,7 @@ def _commit_all(project: Path, message: str) -> None:
     sp.run(["git", "add", "-A"], cwd=project, capture_output=True)
     r = sp.run(["git", "commit", "-q", "-m", message], cwd=project, capture_output=True, text=True)
     if r.returncode != 0 and "nothing to commit" not in (r.stdout + r.stderr):
-        sp.run(["git", "-c", "user.name=ai-rules one-shot", "-c", "user.email=oneshot@localhost", "commit", "-q",
+        sp.run(["git", "-c", "user.name=Helm one-shot", "-c", "user.email=oneshot@localhost", "commit", "-q",
                 "-m", message], cwd=project, capture_output=True)
 
 
@@ -775,11 +776,11 @@ def cmd_oneshot(args, cfg) -> int:
                 r = sp.run([sys.executable, str(PKG / "scripts" / "install.py"), "--project", str(project),
                             "--client", client], capture_output=True, text=True)
                 if r.returncode != 0:
-                    print(f"error: installing ai-rules into the new app failed:\n{r.stdout[-800:]}{r.stderr[-800:]}",
+                    print(f"error: installing Helm into the new app failed:\n{r.stdout[-800:]}{r.stderr[-800:]}",
                           file=sys.stderr)
                     return 2
-                _commit_all(project, "Install ai-rules")
-            state["target_text"] = "It's a new app in an empty folder (only README.md and the ai-rules files exist): build it from scratch."
+                _commit_all(project, "Install Helm")
+            state["target_text"] = "It's a new app in an empty folder (only README.md and the Helm files exist): build it from scratch."
         else:
             try:
                 am.require_repo(project)
@@ -871,7 +872,7 @@ def cmd_oneshot(args, cfg) -> int:
             if problem:
                 return stop(f"Can't build: {problem}")
         auto = osm.AUTO_ANSWER if state["autonomy"] in ("checkpoint", "autonomous") else None
-        os.environ["AI_RULES_SKIP_FILE"] = str(osm.skipped_path(project, state["id"]))  # cells the user skipped
+        os.environ["HELM_SKIP_FILE"] = str(osm.skipped_path(project, state["id"]))  # cells the user skipped
         code, status, army = _army_session(inner, cfg, project, None if state.get("build_army") else plan,
                                            allowed_names(cfg), providers, state.get("build_army"), auto_answer=auto,
                                            ask_go=False)
@@ -954,7 +955,7 @@ def main(argv: list[str] | None = None) -> int:
         except (AttributeError, ValueError):
             pass
     cfg = load_config()
-    ap = argparse.ArgumentParser(description="ai-rules runner (relay and army modes)")
+    ap = argparse.ArgumentParser(description="Helm runner (relay and army modes)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("probe", help="check which provider CLIs are installed")
     r = sub.add_parser("run", help="start a relay run")
@@ -1011,7 +1012,7 @@ def main(argv: list[str] | None = None) -> int:
     o.add_argument("--providers", help="the one provider to use (default: the client this was started from)")
     o.add_argument("--think-effort", choices=ef.LEVELS, default="medium", help="effort of the thinking team")
     o.add_argument("--effort", choices=ef.LEVELS, help="effort of the planning and finishing sessions")
-    o.add_argument("--no-install", action="store_true", help="--new: don't install ai-rules into the new app")
+    o.add_argument("--no-install", action="store_true", help="--new: don't install Helm into the new app")
     o.add_argument("--yes", action="store_true", help="don't ask to start, and consent to the provider")
     o.add_argument("--release", choices=("none", "ship", "deploy", "both"),
                    help="answer the last question ahead: prepare a release (nothing committed), write deploy "

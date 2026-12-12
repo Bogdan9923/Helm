@@ -12,7 +12,7 @@ are removed from its processes: Claude Code would prefer them over the profile's
 
 Built-in accounts: `claude` (Claude Code's normal profile) and `codex`. Added accounts: free names such
 as `claude-2` or `claude-work`, stored in the `accounts/` folder of Helm's data folder, accounts.json (override with
-AI_RULES_ACCOUNTS_HOME). Limits seen in one run are shared with later and parallel runs through
+HELM_ACCOUNTS_HOME). Limits seen in one run are shared with later and parallel runs through
 state.json in the same folder.
 """
 from __future__ import annotations
@@ -45,7 +45,7 @@ class AccountError(ValueError):
 
 
 def home() -> Path:
-    raw = os.environ.get("AI_RULES_ACCOUNTS_HOME")
+    raw = os.environ.get("HELM_ACCOUNTS_HOME")
     if raw:
         return Path(raw).expanduser().resolve()
     from runner import datahome

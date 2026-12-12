@@ -45,7 +45,7 @@ FIELDS = [
 # Shown under "Advanced" on the settings page (W-52).
 ADVANCED = {"relay.policy.escalate_after_failed_checks", "relay.policy.escalate_cap", "relay.policy.cell_mode",
             "relay.policy.subagents", "relay.codex_driver", "relay.effort_profiles"}
-# Parked work in progress: hidden from the page unless AI_RULES_DEV=1; the runner still reads them from the file.
+# Parked work in progress: hidden from the page unless HELM_DEV=1; the runner still reads them from the file.
 IN_DEVELOPMENT = {"relay.single_provider", "relay.multi_account"}
 DEFAULTS = {"relay.provider": "claude", "relay.oneshot.autonomy": "checkpoint", "profile": "standard",
             "client": "claude-code", "relay.policy.max_attempts": 30, "relay.policy.escalate_after_failed_checks": 1,
@@ -55,9 +55,9 @@ DEFAULTS = {"relay.provider": "claude", "relay.oneshot.autonomy": "checkpoint", 
 
 
 def config_path() -> Path:
-    """config/local.json, or AI_RULES_LOCAL_CONFIG (tests never touch the owner's file)."""
+    """config/local.json, or HELM_LOCAL_CONFIG (tests never touch the owner's file)."""
     import os
-    raw = os.environ.get("AI_RULES_LOCAL_CONFIG")
+    raw = os.environ.get("HELM_LOCAL_CONFIG")
     return Path(raw) if raw else PKG / "config" / "local.json"
 
 
@@ -82,7 +82,7 @@ def _set(data: dict, dotted: str, value) -> None:
 
 def dev_mode() -> bool:
     import os
-    return os.environ.get("AI_RULES_DEV") == "1"
+    return os.environ.get("HELM_DEV") == "1"
 
 
 def read() -> list[dict]:

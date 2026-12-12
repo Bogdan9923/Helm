@@ -7,7 +7,7 @@ metadata:
 
 # Refine
 
-Settle **what** should happen and **why**, at product level. Output: `tasks/<task>/spec.md`, from [the template](assets/spec.md). Sizes, stops, files and words: `.ai-rules/guides/workflow.md`.
+Settle **what** should happen and **why**, at product level. Output: `tasks/<task>/spec.md`, from [the template](assets/spec.md). Sizes, stops, files and words: `.helm/guides/workflow.md`.
 
 ## Stay at product level
 

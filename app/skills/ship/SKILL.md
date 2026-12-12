@@ -7,7 +7,7 @@ metadata:
 
 # Ship
 
-Make a release people can trust. Output: `tasks/<task>/release.md`, from [the template](assets/release.md), plus the project's own changelog and version files. **Deploy nothing.** Sizes, stops, files and words: `.ai-rules/guides/workflow.md`.
+Make a release people can trust. Output: `tasks/<task>/release.md`, from [the template](assets/release.md), plus the project's own changelog and version files. **Deploy nothing.** Sizes, stops, files and words: `.helm/guides/workflow.md`.
 
 ## 1. What is in it
 

@@ -7,7 +7,7 @@ metadata:
 
 # Design
 
-Decide what people see, do and read. Output: `tasks/<task>/design.md`, from [the template](assets/design.md). Sizes, stops, files and words: `.ai-rules/guides/workflow.md`. **Skip it** when nothing user-facing changes, and say so.
+Decide what people see, do and read. Output: `tasks/<task>/design.md`, from [the template](assets/design.md). Sizes, stops, files and words: `.helm/guides/workflow.md`. **Skip it** when nothing user-facing changes, and say so.
 
 ## 1. Start from what exists
 

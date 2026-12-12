@@ -1,7 +1,7 @@
 """Native enforcement of the strict profile's filesystem allowlist (TODO W-04; opt-in: install.py
 --native-permissions).
 
-`.ai-rules/permissions.json` (HARD-002) grants read, write, edit, delete and execute per path, and denies
+`.helm/permissions.json` (HARD-002) grants read, write, edit, delete and execute per path, and denies
 everything else. This maps it onto what each client enforces itself, so the allowlist doesn't rest on the
 agent's discipline alone:
 
@@ -25,11 +25,11 @@ import json
 import re
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
-PROFILE = "ai-rules-strict"
+PROFILE = "helm-strict"
 # Secrets nobody reads, mirrored from adapters/claude-code/settings.strict.json's deny list.
 SECRET_GLOBS = ("**/.env", "**/.env.*", "**/*.pem", "**/*.key", "**/id_rsa*")
 # Folders agents must not change: version control, client config, and the allowlist itself.
-PROTECTED = (".git", ".codex", ".claude", ".agents", ".ai-rules")
+PROTECTED = (".git", ".codex", ".claude", ".agents", ".helm")
 GLOB_DEPTH = 8  # how deep the secret-file deny globs reach on platforms that expand them
 
 
@@ -38,7 +38,7 @@ class PermissionsError(ValueError):
 
 
 def load(project: Path) -> list[dict]:
-    path = project / ".ai-rules" / "permissions.json"
+    path = project / ".helm" / "permissions.json"
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as e:
@@ -105,13 +105,13 @@ def codex_config(entries: list[dict], project: Path) -> tuple[str, list[str]]:
             inside.append((path, _codex_access(r)))
         else:
             outside.append((path, _codex_access(r)))
-    lines = ["# ai-rules: Codex settings for the strict profile, with native enforcement of",
-             "# .ai-rules/permissions.json (install.py --native-permissions). Generated: rerun the installer",
+    lines = ["# Helm: Codex settings for the strict profile, with native enforcement of",
+             "# .helm/permissions.json (install.py --native-permissions). Generated: rerun the installer",
              "# after you change permissions.json. Codex applies it only for trusted projects, and only if no",
              "# loaded config sets sandbox_mode (they're mutually exclusive).",
              'approval_policy = "on-request"', f'default_permissions = "{PROFILE}"', "",
              f"[permissions.{PROFILE}]",
-             'description = "ai-rules strict: generated from .ai-rules/permissions.json"', "",
+             'description = "Helm strict: generated from .helm/permissions.json"', "",
              f"[permissions.{PROFILE}.filesystem]",
              # Linux, WSL and Windows expand `**` deny globs when a command starts; without a cap Codex
              # warns on every turn (checked with Codex 0.166.0, 2026-11-09).
@@ -174,7 +174,7 @@ def claude_rules(entries: list[dict], project: Path) -> tuple[dict, list[str]]:
     if not root_granted:
         notes.append("no entry grants reading ${PROJECT_ROOT}: Claude Code is denied the project")
         out["deny"] += [r for r in ("Read(/**)", "Edit(/**)") if r not in out["deny"]]
-    out["deny"] += [f"Edit(/{p}/**)" for p in (".ai-rules",)]  # only the user changes permissions.json
+    out["deny"] += [f"Edit(/{p}/**)" for p in (".helm",)]  # only the user changes permissions.json
     if any(_rights(e)["execute"] for e in entries):
         notes.append("execute grants can't be enforced per path by either client; the prose rule covers them")
     return {k: v for k, v in out.items() if v not in ([], None)}, notes

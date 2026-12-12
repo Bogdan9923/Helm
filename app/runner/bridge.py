@@ -1,6 +1,6 @@
 """The web app's link to a run (TODO W-21 stage 3): a UI made of files instead of a terminal.
 
-The app starts `orchestrate.py oneshot ...` with AI_RULES_BRIDGE=<folder>. Everything the runner would print or
+The app starts `orchestrate.py oneshot ...` with HELM_BRIDGE=<folder>. Everything the runner would print or
 ask goes through that folder instead of the console:
 
   events.jsonl     what the run says (notify) and asks, one JSON object per line, numbered (seq)
@@ -27,7 +27,7 @@ from pathlib import Path
 
 from .relay import UI
 
-ENV = "AI_RULES_BRIDGE"
+ENV = "HELM_BRIDGE"
 
 
 def _now() -> str:

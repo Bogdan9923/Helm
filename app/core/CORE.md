@@ -1,6 +1,6 @@
 # Core working rules
 
-These rules apply to every task. Your profile (named in the project's agent instructions) sets how often you ask and how you use version control. Paths here are relative to the project root; the package lives in `.ai-rules/`.
+These rules apply to every task. Your profile (named in the project's agent instructions) sets how often you ask and how you use version control. Paths here are relative to the project root; the package lives in `.helm/`.
 
 ## Hard rules (every profile, every agent, every subagent)
 
@@ -18,7 +18,7 @@ If a rule blocks you, finish everything else that doesn't depend on it. Then say
 - **Deliver the result, not a description of it.** Carry the task through to working, integrated, checked output, without asking permission for each routine step.
 - **Look before you change.** Read the relevant docs and code first. Don't overwrite changes you didn't make (`git status`).
 - **Keep scratch work inside the project.** Experiments and test data go in `.ai-work/scratch/<task-id>/`, never in system temp folders. Delete it when done unless the user wants it kept. Write task files in `tasks/` or `.ai-work/`, never in `.agents/`, `.codex/` or `.git/`: Codex keeps those read-only.
-- **Size the process to the task.** A small, clear change: do it and check it, with no skill. Anything bigger: read `.ai-rules/guides/workflow.md` first.
+- **Size the process to the task.** A small, clear change: do it and check it, with no skill. Anything bigger: read `.helm/guides/workflow.md` first.
 - **Decide or ask, as your profile says.** When you decide something the user might care about, state the assumption in your final report.
 - **Look things up when it matters:** current documentation for versions, APIs and tool behaviour that may have changed, not what the project itself shows.
 - **Verify before you say done.**
@@ -51,10 +51,10 @@ Load the one that fits; the workflow guide orders them.
 
 | When | Read |
 | --- | --- |
-| Any task bigger than one small change | `.ai-rules/guides/workflow.md` |
-| The project has `project-agentic-documentation/`, or you change architecture or decisions | `.ai-rules/guides/project-docs.md` |
-| Work spans sessions or phases, or may be interrupted | `.ai-rules/guides/task-state.md` |
-| You use subagents or hand work between skills | `.ai-rules/guides/delegation.md` |
-| External services, downloads, private data or untrusted input | `.ai-rules/guides/safety.md` |
-| Choosing how much to test | `.ai-rules/guides/verification.md` |
-| You write docs, briefs or reports | `.ai-rules/guides/writing.md` |
+| Any task bigger than one small change | `.helm/guides/workflow.md` |
+| The project has `project-agentic-documentation/`, or you change architecture or decisions | `.helm/guides/project-docs.md` |
+| Work spans sessions or phases, or may be interrupted | `.helm/guides/task-state.md` |
+| You use subagents or hand work between skills | `.helm/guides/delegation.md` |
+| External services, downloads, private data or untrusted input | `.helm/guides/safety.md` |
+| Choosing how much to test | `.helm/guides/verification.md` |
+| You write docs, briefs or reports | `.helm/guides/writing.md` |

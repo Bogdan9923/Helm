@@ -49,6 +49,6 @@ def line(folder: Path, names: list[str], size: str | None = None) -> str:
     text = f"Work with {listed}: read {'it' if len(names) == 1 else 'each'} before you start, and follow it"
     text += f", at the {size} size." if size else "."
     if any(copied for _, copied in found):
-        text += (f" Where a skill points to `.ai-rules/guides/`, read `{COPY_DIR}/_guides/` instead: this folder "
-                 "has no ai-rules install.")
+        text += (f" Where a skill points to `.helm/guides/`, read `{COPY_DIR}/_guides/` instead: this folder "
+                 "has no Helm install.")
     return text

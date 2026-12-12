@@ -1,8 +1,8 @@
 """The user's reply style (TODO W-23): `normal`, or `simplified` (core/styles/simplified-replies.md).
 
 It is a rules item (`style.simplified-replies`, off unless the user switches it on), applied to a project by the
-installer, which records it in `.ai-rules/toggles.json`. Runs pass it to their sessions and the brain through
-AI_RULES_REPLY_STYLE, because cells work in worktrees that may not have the project's latest install.
+installer, which records it in `.helm/toggles.json`. Runs pass it to their sessions and the brain through
+HELM_REPLY_STYLE, because cells work in worktrees that may not have the project's latest install.
 Only text for the human uses it: messages between agents and documents always follow guides/writing.md.
 """
 from __future__ import annotations
@@ -11,15 +11,17 @@ import json
 import os
 from pathlib import Path
 
+from runner import projectdir
+
 PKG = Path(__file__).resolve().parent.parent
-ENV = "AI_RULES_REPLY_STYLE"
+ENV = "HELM_REPLY_STYLE"
 STYLES = ("normal", "simplified")
 FILE = PKG / "core" / "styles" / "simplified-replies.md"
 
 
 def from_project(project) -> str:
     try:
-        data = json.loads((Path(project) / ".ai-rules" / "toggles.json").read_text(encoding="utf-8"))
+        data = json.loads((projectdir.rules_dir(project) / "toggles.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return "normal"
     return "simplified" if "simplified-replies" in (data.get("styles") or []) else "normal"

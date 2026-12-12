@@ -176,7 +176,7 @@ def style_text(name: str) -> str:
 
 
 def user_rules_text(rules: list[dict]) -> str:
-    """The project's copy of your enabled rules (.ai-rules/user-rules.md)."""
+    """The project's copy of your enabled rules (.helm/user-rules.md)."""
     if not rules:
         return ""
     hard = [r for r in rules if r.get("kind") == "hard"]

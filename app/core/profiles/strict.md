@@ -4,7 +4,7 @@ For owners who want maximum control. Every rule below is a hard rule. Only the u
 
 ## HARD-002: filesystem allowlist
 
-- Before any file access, read `.ai-rules/permissions.json`. If it's missing or invalid, stop and ask; never assume defaults.
+- Before any file access, read `.helm/permissions.json`. If it's missing or invalid, stop and ask; never assume defaults.
 - Access is allowed only where an entry grants that exact operation: `read`, `write`, `edit`, `delete` or `execute`. Everything else is denied.
   - `scope: tree` covers the folder and everything under it; `file` covers one file.
   - Read or execute never implies write. A move needs delete at the source and write at the destination.

@@ -24,7 +24,7 @@ In every profile, `ship` and `deploy` stop before anything leaves this machine (
 
 ## Task files
 
-One folder per task, `tasks/<task>/`: `spec.md`, `design.md`, `plan.md`, `review.md`, `debug.md`, `release.md`, `retro.md`, and `state.md` (`.ai-rules/guides/task-state.md`). Use the skill's template. Create the file once the task has a name, save before you wait for an answer, and keep updating that one file. In chat, give the path and two or three lines, never the document. A session the runner started uses the paths in its brief.
+One folder per task, `tasks/<task>/`: `spec.md`, `design.md`, `plan.md`, `review.md`, `debug.md`, `release.md`, `retro.md`, and `state.md` (`.helm/guides/task-state.md`). Use the skill's template. Create the file once the task has a name, save before you wait for an answer, and keep updating that one file. In chat, give the path and two or three lines, never the document. A session the runner started uses the paths in its brief.
 
 ## One vocabulary
 
@@ -36,7 +36,7 @@ One folder per task, `tasks/<task>/`: `spec.md`, `design.md`, `plan.md`, `review
 - **Claim:** confirmed (you saw the evidence), likely, or suspected. When you investigate before deciding, also say what you didn't check, then give the options and your recommendation.
 - **IDs:** `AC-` acceptance criteria, `S-` plan steps, `F-` review findings, `B-` bugs, `R-` risks. Carry them between documents and never renumber.
 
-A settled decision that outlives the task also goes into the project docs, if the project has them (`.ai-rules/guides/project-docs.md`).
+A settled decision that outlives the task also goes into the project docs, if the project has them (`.helm/guides/project-docs.md`).
 
 ## What comes next
 

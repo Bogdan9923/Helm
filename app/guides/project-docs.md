@@ -16,7 +16,7 @@ project-agentic-documentation/
   decisions/DEC-0001-<name>.md
 ```
 
-Page formats are in `.ai-rules/templates/project-docs.md`. Create component, flow and decision pages only when there's real content for them. Never create empty scaffolding.
+Page formats are in `.helm/templates/project-docs.md`. Create component, flow and decision pages only when there's real content for them. Never create empty scaffolding.
 
 ## Reading
 

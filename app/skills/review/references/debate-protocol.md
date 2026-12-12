@@ -8,7 +8,7 @@ The orchestrator (you) owns the process and the final report. The two reviewers 
 - paths to the spec, the plan, later user decisions, project rules, the docs index and affected pages, and the changed artifacts. Say which inputs are missing.
 - existing raw test and build output, without anyone's conclusions about it
 - read-only mandate: they may inspect and run safe checks in `.ai-work/scratch/<task-id>/`, and must not change files or create reports
-- the severity table (`severity.md`), the risk lens (`.ai-rules/guides/risks.md`) and the finding format from the template
+- the severity table (`severity.md`), the risk lens (`.helm/guides/risks.md`) and the finding format from the template
 - what to return: findings with evidence, precise location, impact, proposed disposition, how to verify a fix and uncertainty. "No findings" is acceptable.
 
 ## Role add-ons

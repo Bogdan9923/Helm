@@ -7,7 +7,7 @@ metadata:
 
 # Review
 
-Decide whether the work meets its intent, and whether each proposed change is worth making. **Report only:** fix nothing. Sizes, stops, files and words: `.ai-rules/guides/workflow.md`.
+Decide whether the work meets its intent, and whether each proposed change is worth making. **Report only:** fix nothing. Sizes, stops, files and words: `.helm/guides/workflow.md`.
 
 **Size the review first.** A small or medium change: you are the one reviewer. Walk the criteria, run the tests, and give the outcome and findings in a few lines. No subagent and no file unless the user asks; say it wasn't an independent review. A large change: all the steps below, saved to `tasks/<task>/review.md` from [the template](assets/review.md). A request to review doesn't make a small change large.
 
@@ -23,7 +23,7 @@ Walk every acceptance criterion on the real result: run it, open it, call it. Re
 
 ## 3. Independent review, as deep as the work is hard
 
-- **Large change: one independent reviewer** (`ai-rules-reviewer` where the session provides it). Give it the scope, the intent documents, the artifacts, the test evidence, `.ai-rules/guides/risks.md` and a read-only mandate. Don't give it your opinion.
+- **Large change: one independent reviewer** (`helm-reviewer` where the session provides it). Give it the scope, the intent documents, the artifacts, the test evidence, `.helm/guides/risks.md` and a read-only mandate. Don't give it your opinion.
 - **Two reviewers who debate,** when the work is hard, risky (architecture, shared contracts, security, data) or contested, when the first review left doubt, or when the user asks: follow [the debate protocol](references/debate-protocol.md).
 - If no independent reviewer can run, say so and mark the review **Partial**. Never play a reviewer yourself and call it independent.
 

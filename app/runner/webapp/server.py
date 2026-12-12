@@ -68,7 +68,7 @@ class App:
 
 def make_handler(app: App, port_ref: dict):
     class Handler(BaseHTTPRequestHandler):
-        server_version = "ai-rules-app"
+        server_version = "helm-app"
 
         def log_message(self, fmt, *args):  # quiet: the console shows what matters
             pass
@@ -466,6 +466,8 @@ def serve(port: int = 0, open_browser: bool = True, app: App | None = None, read
         return httpd
     print(f"Helm: {url}\n(Only this PC can open it. Keep the link private: it carries the session key. "
           "Ctrl+C or closing this window stops it.)", flush=True)
+    from . import library  # projects installed before the rename move to .helm/ (W-56), in the background
+    threading.Thread(target=library.sync, daemon=True).start()
     if open_browser:
         import webbrowser
         webbrowser.open(url)

@@ -41,15 +41,15 @@ from .threads import CellInbox, Thread
 # leave behind (in projects that don't ignore them they'd otherwise reject a cell).
 ARMY_SKIP = {".git", WORK_DIR, "__pycache__", "node_modules", ".venv", "venv", ".pytest_cache", ".mypy_cache",
              ".ruff_cache", ".tox"}
-PROTECTED = (".git", WORK_DIR, ".agents", ".codex", ".claude", ".ai-rules")
+PROTECTED = (".git", WORK_DIR, ".agents", ".codex", ".claude", ".helm", ".ai-rules")  # .ai-rules: before W-56
 WIN_DEVICES = {"con", "prn", "aux", "nul", *(f"com{i}" for i in range(1, 10)), *(f"lpt{i}" for i in range(1, 10))}
 KNOWN_PROVIDERS = ("codex", "claude")
 DONE = ("done", "done-unverified")
 def user_skips(army_dir: Path) -> set[str]:
     """Cells the user chose to skip (W-29): `skip.json` in the army's folder, or the file a one-shot run names in
-    AI_RULES_SKIP_FILE (the web app's supervisor writes it). Read before each wave."""
+    HELM_SKIP_FILE (the web app's supervisor writes it). Read before each wave."""
     out: set[str] = set()
-    for path in (Path(army_dir) / "skip.json", os.environ.get("AI_RULES_SKIP_FILE")):
+    for path in (Path(army_dir) / "skip.json", os.environ.get("HELM_SKIP_FILE")):
         if not path:
             continue
         try:
@@ -158,7 +158,7 @@ def _owns_problem(g: str) -> str | None:
         return "covers the whole project; name the files or folders"
     first = _fold(parts[0])
     if any(first == p or (_is_glob(first) and _glob_re(first).match(p)) for p in PROTECTED):
-        return "points into a protected folder (.git, .agents, .codex, .claude, .ai-rules, .ai-work)"
+        return "points into a protected folder (.git, .agents, .codex, .claude, .helm, .ai-work)"
     return None
 
 
@@ -395,9 +395,9 @@ def worktrees_root(project: Path) -> Path:
     """Where this project's cell worktrees live: outside the project (TODO W-14), so a check or a tool that
     scans the project never sees another cell's half-written files or a failed cell's kept copy.
     `worktrees/<folder name>-<hash of its path>/` in Helm's data folder (runner/datahome.py, W-55; it was
-    ~/.ai-rules/worktrees/ before); AI_RULES_WORKTREES moves the base (tests)."""
+    ~/.ai-rules/worktrees/ before); HELM_WORKTREES moves the base (tests)."""
     from runner import datahome
-    base = Path(os.environ.get("AI_RULES_WORKTREES") or datahome.folder("worktrees")).expanduser()
+    base = Path(os.environ.get("HELM_WORKTREES") or datahome.folder("worktrees")).expanduser()
     resolved = Path(project).resolve()
     key = hashlib.sha256(str(resolved).lower().encode("utf-8")).hexdigest()[:8]
     name = re.sub(r"[^A-Za-z0-9._-]", "_", resolved.name)[:20] or "project"
@@ -470,7 +470,7 @@ def cell_tmp_dir(wt: Path) -> Path:
 def cell_env(cid: str, army_id: str, tmp: Path) -> dict:
     """What a cell's sessions and its check see (TODO W-15): its own temp folder, so parallel cells' tests can't
     collide on temp file names, and its ids, so a project's tests can pick unique ports or database names."""
-    return {"TMP": str(tmp), "TEMP": str(tmp), "TMPDIR": str(tmp), "AI_RULES_CELL": cid, "AI_RULES_RUN": army_id}
+    return {"TMP": str(tmp), "TEMP": str(tmp), "TMPDIR": str(tmp), "HELM_CELL": cid, "HELM_RUN": army_id}
 
 
 def remove_worktree(project: Path, path: Path) -> bool:
@@ -802,7 +802,7 @@ class Army:
             self.dir.mkdir(parents=True, exist_ok=True)
             ignore = self.dir.parent / ".gitignore"
             if not ignore.exists():
-                ignore.write_text("# ai-rules relay run records (local only)\n*\n", encoding="utf-8")
+                ignore.write_text("# Helm relay run records (local only)\n*\n", encoding="utf-8")
             atomic_write(self.record_path, json.dumps(self.rec, indent=2, default=str))
             atomic_write(self.board_path, self.board())
 

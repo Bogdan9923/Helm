@@ -33,7 +33,7 @@ Rules:
 - Only use `depends_on` when a cell truly needs another cell's files; dependent cells run in a later wave and see the merged result.
 - Allowed providers: {{providers}}.
 - A cell `check` must pass inside that cell alone, so it can't depend on files other cells own.
-- Cells run at the same time. Each gets its own temp folder (`TMPDIR`, `TMP`, `TEMP`) and the variables `AI_RULES_CELL` and `AI_RULES_RUN`. Set `"exclusive": true` when a cell's check needs something nothing else may use meanwhile, such as a fixed port, a real database or a device: it then runs alone.
+- Cells run at the same time. Each gets its own temp folder (`TMPDIR`, `TMP`, `TEMP`) and the variables `HELM_CELL` and `HELM_RUN`. Set `"exclusive": true` when a cell's check needs something nothing else may use meanwhile, such as a fixed port, a real database or a device: it then runs alone.
 - **Effort:** {{effort_rule}} Use one level for the cell, or separate levels for its first session (`plan`) and later sessions (`build`), and say why in `effort_reason`:
   - **min:** trivial and mechanical, such as typos, wording, formatting, comments or simple renames.
   - **low:** a clear target, such as refactors covered by tests, moving code, docs, config, tests for existing behaviour, or a one-file fix with a known cause.

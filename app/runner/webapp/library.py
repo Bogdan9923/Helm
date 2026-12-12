@@ -17,6 +17,8 @@ import sys
 import threading
 from pathlib import Path
 
+from runner import projectdir
+
 from . import projects, store
 
 sys.path.insert(0, str(projects.PKG / "scripts"))
@@ -136,7 +138,7 @@ def toggles_for(project: dict | None) -> dict:
 # ------------------------------------------------------------------ applying them
 
 def installed_toggles(project: dict) -> dict:
-    return store.read_json(Path(project["path"]) / ".ai-rules" / "toggles.json", {})
+    return store.read_json(projectdir.rules_dir(project["path"]) / "toggles.json", {})
 
 
 def apply(project: dict) -> str:
@@ -157,13 +159,13 @@ def sync() -> list[dict]:
 def _sync() -> list[dict]:
     out = []
     for p in projects.all_projects():
-        if not p["exists"] or not (Path(p["path"]) / ".ai-rules").is_dir():
+        if not p["exists"] or not projectdir.rules_dir(p["path"]).is_dir():
             continue
         want = toggles_for(p)
         have = installed_toggles(p)
         empty = not any(want.values())
-        if have == want or (empty and not have):
-            continue
+        if (have == want or (empty and not have)) and not projectdir.is_legacy(p["path"]):
+            continue  # a project installed before the rename is reinstalled once, which moves it to .helm/
         try:
             apply(p)
             out.append({"project": p["name"], "ok": True})

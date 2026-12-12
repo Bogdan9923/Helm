@@ -7,7 +7,7 @@ metadata:
 
 # Debug
 
-Find out *why* it fails, and what else is broken. Output: `tasks/<task>/debug.md`, from [the template](assets/debug.md). **While diagnosing, change nothing in the real project.** Sizes, stops, files and words: `.ai-rules/guides/workflow.md`.
+Find out *why* it fails, and what else is broken. Output: `tasks/<task>/debug.md`, from [the template](assets/debug.md). **While diagnosing, change nothing in the real project.** Sizes, stops, files and words: `.helm/guides/workflow.md`.
 
 ## 1. Pin down the problem
 
@@ -32,5 +32,5 @@ Give each problem an ID (`B-01`…) in a causal map: **root cause** (there may b
 
 For the whole inventory: the smallest coherent correction, why it works, what it touches, the order, possible regressions and how to verify.
 
-- **Fix now,** in the real project, when every cause is *confirmed*, the fix is bounded, no contract, data or state ownership changes, and your profile lets you edit. Write the test that fails because of the bug, fix, run the checks (`.ai-rules/guides/verification.md`), and record it.
+- **Fix now,** in the real project, when every cause is *confirmed*, the fix is bounded, no contract, data or state ownership changes, and your profile lets you edit. Write the test that fails because of the bug, fix, run the checks (`.helm/guides/verification.md`), and record it.
 - **Otherwise** save the diagnosis, recommend the workflow guide's route with the reason, and ask the user. With an incomplete diagnosis, ask for the missing evidence.

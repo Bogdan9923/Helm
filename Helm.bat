@@ -1,5 +1,5 @@
 @echo off
-rem Helm, the ai-rules app. Double-click to start; close this window to stop.
+rem Helm. Double-click to start; close this window to stop.
 title Helm
 cd /d "%~dp0app"
 set "PY="

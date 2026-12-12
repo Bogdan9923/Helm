@@ -1,8 +1,8 @@
 "use strict";
-// Helm, the ai-rules app: one page, hash routes, plain DOM. Stage 1: dashboard, projects, settings.
+// Helm: one page, hash routes, plain DOM. Stage 1: dashboard, projects, settings.
 const $ = (sel, root = document) => root.querySelector(sel);
 const page = $("#page");
-const TOKEN_KEY = "ai-rules-token";
+const TOKEN_KEY = "helm-token";
 
 (function takeToken() {
   const m = location.hash.match(/token=([A-Za-z0-9_-]+)/);
@@ -158,7 +158,7 @@ const pages = {
     const log = el("div", { class: "chatlog" });
     const approvalsBox = el("div");
     const input = el("textarea", { class: "chatinput", placeholder: "Message the agent… (Ctrl+Enter sends)" });
-    try { const d = sessionStorage.getItem("ai-rules-draft") || window.__draft; if (d) { input.value = d; sessionStorage.removeItem("ai-rules-draft"); window.__draft = null; } } catch (e) {}
+    try { const d = sessionStorage.getItem("helm-draft") || window.__draft; if (d) { input.value = d; sessionStorage.removeItem("helm-draft"); window.__draft = null; } } catch (e) {}
     const sendBtn = el("button", { class: "primary" }, "Send");
     const stopBtn = el("button", {}, "Stop");
     const oneshot = el("input", { type: "checkbox", style: "width:auto", onchange: () => go(`#/hub/${pid}`) });
@@ -601,7 +601,7 @@ const KIND = {
 };
 
 function draftInLibrary(text) {
-  try { sessionStorage.setItem("ai-rules-draft", text); } catch (e) { window.__draft = text; }
+  try { sessionStorage.setItem("helm-draft", text); } catch (e) { window.__draft = text; }
   api("POST", "/api/projects/library/chats", { title: text.slice(0, 50) }).then(r => go(`#/chat/library/${r.chat.id}`));
 }
 
@@ -714,7 +714,7 @@ function projectCard(p) {
     el("a", { href: `#/hub/${p.id}/${o.id}`, title: o.line || o.id }, o.line || o.id)));
   for (const r of a.army.slice(0, 2)) {
     const cells = Object.entries(r.cells || {}).map(([c, s]) => `${c}: ${s}`).join(" · ");
-    lines.push(el("div", {}, el("span", { class: "pill" }, `army · ${r.status}`), cells));
+    lines.push(el("div", {}, el("span", { class: "pill" }, `parallel run · ${r.status}`), cells));
   }
   const busy = a.oneshot.some(o => o.phase !== "done") || a.army.some(r => r.status === "running");
   return el("div", { class: "item" }, el("span", { class: "dot " + (!p.exists ? "bad" : busy ? "on" : lines.length ? "ok" : ""), title: p.exists ? "" : "folder missing" }),

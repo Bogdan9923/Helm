@@ -1,13 +1,13 @@
 """Native subagent definitions for each session (maintainer/design/subagents.md).
 
 A session's team is made of four **kinds** of agent, and a session has only the kinds its job needs (W-38):
-- `explorer`: read-only search (`ai-rules-explorer`), always at `min`;
-- `implementer`: one precisely described change (`ai-rules-implementer`), at the session's build level;
-- `writer`: documentation for users and operators (`ai-rules-writer`, W-44), at the build level, at most `medium`;
+- `explorer`: read-only search (`helm-explorer`), always at `min`;
+- `implementer`: one precisely described change (`helm-implementer`), at the session's build level;
+- `writer`: documentation for users and operators (`helm-writer`, W-44), at the build level, at most `medium`;
   only when the plan cell lists it;
-- `reviewer`: an independent, read-only review (`ai-rules-reviewer`), one level above the build level, up to
+- `reviewer`: an independent, read-only review (`helm-reviewer`), one level above the build level, up to
   `high` (a `high` or `max` cell keeps its own level). For hard work the reviewer has a stronger form: two
-  reviewers who debate, `ai-rules-critic` and `ai-rules-conservative`, the `review` skill's pair. Their stances
+  reviewers who debate, `helm-critic` and `helm-conservative`, the `review` skill's pair. Their stances
   come from the skill's debate protocol, so the text lives in one place. The pair is one more way to review,
   not two more agents: it is offered only when the work is hard, and the session's lead decides when to use it.
 
@@ -33,7 +33,7 @@ DEFAULT_KINDS = ("explorer", "implementer", "reviewer")  # a cell whose plan doe
 ROLES = ("explorer", "implementer", "writer", "reviewer", "critic", "conservative")  # the definitions behind the kinds
 STANCES = {"critic": "conservative", "conservative": "critic"}  # each debate reviewer and its opponent
 PROTOCOL = PKG / "skills" / "review" / "references" / "debate-protocol.md"
-PREFIX = "ai-rules-"
+PREFIX = "helm-"
 DESCRIPTIONS = {
     "explorer": "Fast, read-only search: finds code, files and facts in the project and reports them with "
                 "path:line references. Use it for searches, for reading many files, and to learn how something "
@@ -46,11 +46,11 @@ DESCRIPTIONS = {
     "reviewer": "Independent, read-only review of a finished change against its objective, contracts and "
                 "tests; reports problems ranked by severity with fixes. Use it before you report a task done.",
     "critic": "The review skill's critic: an independent, read-only reviewer that looks for defects, missed "
-              "intent and worthwhile improvements. Start it together with ai-rules-conservative, with the same "
+              "intent and worthwhile improvements. Start it together with helm-conservative, with the same "
               "brief, and keep their reports apart until the debate.",
     "conservative": "The review skill's conservative: an independent, read-only reviewer that also finds "
                     "defects but challenges weak evidence, rewrites and regression risk. Start it together with "
-                    "ai-rules-critic, with the same brief, and keep their reports apart until the debate.",
+                    "helm-critic, with the same brief, and keep their reports apart until the debate.",
 }
 _REVIEW_TOOLS = ["Read", "Grep", "Glob", "Bash"]
 CLAUDE_TOOLS = {"explorer": ["Read", "Grep", "Glob"], "implementer": None, "writer": None, "reviewer": _REVIEW_TOOLS,
@@ -92,7 +92,7 @@ def prompt(role: str) -> str:
 
 
 def kind_of(name: str | None) -> str | None:
-    """The kind behind an agent's name: 'ai-rules-implementer-high' → 'implementer', 'critic' → 'reviewer'."""
+    """The kind behind an agent's name: 'helm-implementer-high' → 'implementer', 'critic' → 'reviewer'."""
     name = str(name or "")
     name = name[len(PREFIX):] if name.startswith(PREFIX) else name
     role = next((r for r in ROLES if name == r or name.startswith(r + "-")), None)
@@ -145,7 +145,7 @@ def choices_text(fixed: dict) -> str:
 
 
 DEBATE_TEXT = ("  - **A stronger review, only when it's needed.** {when}, use two reviewers instead of one: start "
-               "`ai-rules-critic` and `ai-rules-conservative` with the same brief, give each the other's report once, "
+               "`helm-critic` and `helm-conservative` with the same brief, give each the other's report once, "
                "then decide yourself. Don't use the pair for a simple change.")
 
 
@@ -155,12 +155,12 @@ def team_text(kinds: list, debate: bool, supervisor: bool = False, fixed: dict |
     lines = []
     if supervisor:
         if "implementer" in kinds:
-            names = (f"`ai-rules-implementer-{fixed['implementer']}`" if "implementer" in fixed else
-                     "`ai-rules-implementer-min`, `-low`, `-medium`, `-high`, `-max`")
+            names = (f"`helm-implementer-{fixed['implementer']}`" if "implementer" in fixed else
+                     "`helm-implementer-min`, `-low`, `-medium`, `-high`, `-max`")
             lines.append(f"- {names}: makes one precisely described change.")
         if "reviewer" in kinds:
-            names = (f"`ai-rules-reviewer-{fixed['reviewer']}`" if "reviewer" in fixed else
-                     "`ai-rules-reviewer-low`, `-medium`, `-high`, `-max`")
+            names = (f"`helm-reviewer-{fixed['reviewer']}`" if "reviewer" in fixed else
+                     "`helm-reviewer-low`, `-medium`, `-high`, `-max`")
             lines.append(f"- {names}: an independent, read-only review of a finished change. Use one before you "
                          "report done." + ("" if "reviewer" in fixed else " Review one level above the implementer's "
                                            "level, and at `high` at most unless the work is `max`."))
@@ -168,19 +168,19 @@ def team_text(kinds: list, debate: bool, supervisor: bool = False, fixed: dict |
                 lines.append(DEBATE_TEXT.format(when="For a task you rated `high` or `max`, or when one review left doubt"))
     else:
         if "implementer" in kinds:
-            lines.append("- `ai-rules-implementer`: for one precisely described change. Give it the files, the "
+            lines.append("- `helm-implementer`: for one precisely described change. Give it the files, the "
                          "change and the check.")
         if "reviewer" in kinds:
-            lines.append("- `ai-rules-reviewer`: an independent, read-only check of a finished change. Use it "
+            lines.append("- `helm-reviewer`: an independent, read-only check of a finished change. Use it "
                          "before you report done.")
             if debate:
                 lines.append(DEBATE_TEXT.format(when="For a hard or risky change (architecture, shared contracts, "
                                                      "security, data), or when one review left doubt"))
     if "writer" in kinds:
-        lines.append("- `ai-rules-writer`: for documentation pages. Give it the pages, the readers and what to cover; "
+        lines.append("- `helm-writer`: for documentation pages. Give it the pages, the readers and what to cover; "
                      "it runs every command it writes down.")
     if "explorer" in kinds:
-        lines.insert(0, "- `ai-rules-explorer`: the cheapest. Use it for searches, reading many files, and learning "
+        lines.insert(0, "- `helm-explorer`: the cheapest. Use it for searches, reading many files, and learning "
                         "how something works.")
     return "\n".join(lines)
 
@@ -199,8 +199,8 @@ LEVEL_DESCRIPTIONS = {
 
 def supervisor_definitions(kind: str, profiles: dict, settings_for_level=None, fixed: dict | None = None,
                            kinds=None) -> list[dict]:
-    """The team of a supervising session, for the kinds it has: `ai-rules-implementer-<level>` and
-    `ai-rules-reviewer-<level>` for each level, the reviewer's debate pair for hard tasks, and the explorer.
+    """The team of a supervising session, for the kinds it has: `helm-implementer-<level>` and
+    `helm-reviewer-<level>` for each level, the reviewer's debate pair for hard tasks, and the explorer.
     A kind the user fixed at a level (W-36) gets only that level's agent."""
     pick = settings_for_level or (lambda lv: settings_for(kind, lv, profiles))
     fixed = fixed or {}
@@ -244,7 +244,7 @@ def supervisor_summary(defs: list[dict]) -> str:
 
 
 def agent_used(name: str | None) -> str | None:
-    """'implementer-high' for a subagent name the runner defined ('ai-rules-implementer-high'), else None."""
+    """'implementer-high' for a subagent name the runner defined ('helm-implementer-high'), else None."""
     name = str(name or "")
     return name[len(PREFIX):] if name.startswith(PREFIX) and len(name) > len(PREFIX) else None
 

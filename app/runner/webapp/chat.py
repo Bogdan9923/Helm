@@ -183,7 +183,7 @@ class ChatManager:
 
     def system_prompt(self, project: Path, project_name: str) -> str:
         memory = self.memory(project).strip()
-        return ("You are working on the project '" + project_name + "' through Helm, the ai-rules app's chat. Follow the "
+        return ("You are working on the project '" + project_name + "' through Helm's chat. Follow the "
                 "project's instructions (CLAUDE.md / AGENTS.md) and use its skills. When you need something that "
                 "requires approval, ask for it normally: the user sees Allow / Deny buttons.\n\n"
                 + ("Project memory, shared by every chat in this project (it may be out of date; the files win):\n\n"
@@ -223,8 +223,8 @@ class ChatManager:
         else:
             argv += ["--append-system-prompt", self.system_prompt(project, project_name) + system_extra]
         env = dict(os.environ)
-        env.update({"AI_RULES_APP_URL": self.app_url_ref.get("url", ""), "AI_RULES_APP_TOKEN": self.token,
-                    "AI_RULES_CHAT": f"{Path(project).resolve()}|{c.id}"})
+        env.update({"HELM_APP_URL": self.app_url_ref.get("url", ""), "HELM_APP_TOKEN": self.token,
+                    "HELM_CHAT": f"{Path(project).resolve()}|{c.id}"})
         final, failed = "", None
         err_path = c.dir / "stderr.log"  # a file, not a pipe: a full stderr pipe would stall the agent
         try:

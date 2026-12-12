@@ -25,7 +25,7 @@ ORCH = projects.PKG / "scripts" / "orchestrate.py"
 ALIVE_S = 15  # a heartbeat younger than this means the run's process is alive
 CELL_OPS = ("/pause", "/resume", "/stop", "/switch")
 
-SUPERVISOR_PROMPT = """You are the supervisor of an ai-rules one-shot run: you lead the cells that build the
+SUPERVISOR_PROMPT = """You are the supervisor of a Helm one-shot run: you lead the cells that build the
 user's request, and you are the only way the user changes the task list. Answer the user's message briefly and
 concretely, from the run's state below. Decide whether the message needs an action, and which.
 
@@ -190,8 +190,8 @@ class Runs:
                 except OSError:
                     pass
             env = dict(os.environ)
-            env["AI_RULES_BRIDGE"] = str(bridge)
-            env["AI_RULES_REPLY_STYLE"] = self._style(project)  # the user's reply style for this project (W-23)
+            env["HELM_BRIDGE"] = str(bridge)
+            env["HELM_REPLY_STYLE"] = self._style(project)  # the user's reply style for this project (W-23)
             env["PYTHONIOENCODING"] = "utf-8"
             log = (bridge / "console.log").open("a", encoding="utf-8")
             log.write(f"\n--- {_now()} {' '.join(args[:6])} …\n")

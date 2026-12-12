@@ -1,5 +1,5 @@
 """Where the app keeps its own data: the `app/` folder of Helm's data folder (runner/datahome.py, W-55);
-AI_RULES_APP_HOME moves just this folder (tests)."""
+HELM_APP_HOME moves just this folder (tests)."""
 from __future__ import annotations
 
 import json
@@ -12,7 +12,7 @@ _lock = threading.Lock()
 
 
 def home() -> Path:
-    raw = os.environ.get("AI_RULES_APP_HOME")
+    raw = os.environ.get("HELM_APP_HOME")
     if raw:
         path = Path(raw).expanduser()
     else:

@@ -78,7 +78,7 @@ def run_turn(manager, c, project: Path, text: str, instructions: str, argv: list
                                       stderr=err_file, env=dict(os.environ), text=True, encoding="utf-8",
                                       errors="replace")
             client = Client(c.proc)
-            client.request("initialize", {"clientInfo": {"name": "ai_rules_app", "title": "Helm (ai-rules app)", "version": "1"}})
+            client.request("initialize", {"clientInfo": {"name": "helm", "title": "Helm", "version": "1"}})
             with c.proc.stdout:
                 for line in c.proc.stdout:
                     try:

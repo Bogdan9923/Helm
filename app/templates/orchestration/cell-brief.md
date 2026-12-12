@@ -8,8 +8,8 @@
 - **Conventions:** {{conventions}} Use the names in the plan's glossary, if it has one, for every concept it lists: other cells use the same names.
 - **How to split the work:** {{recipe}}. You stay responsible for the result. The session lists the agents this cell has, if any; each is already matched to its job.
 - **Cell check:** {{check}}
-- **Running beside other cells:** your sessions and your check get their own temp folder (`TMPDIR`, `TMP`, `TEMP`) and `AI_RULES_CELL={{cell_id}}`. Tests you write must not use fixed ports, fixed temp paths or shared databases: derive them from these.
+- **Running beside other cells:** your sessions and your check get their own temp folder (`TMPDIR`, `TMP`, `TEMP`) and `HELM_CELL={{cell_id}}`. Tests you write must not use fixed ports, fixed temp paths or shared databases: derive them from these.
 
-End each session with a handoff report in the six fields ACTION / STATE / ARTIFACTS / UNVERIFIED / OPEN / NEXT (`.ai-rules/guides/writing.md`), then the STATUS line.
+End each session with a handoff report in the six fields ACTION / STATE / ARTIFACTS / UNVERIFIED / OPEN / NEXT (`.helm/guides/writing.md`), then the STATUS line.
 
 This folder is a temporary git worktree, a copy of the project. Don't run git commands that change commits, branches or worktrees. Your state file is kept out of the merge, so record everything there.

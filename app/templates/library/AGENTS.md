@@ -1,6 +1,6 @@
-# Your rules and skills library (ai-rules)
+# Your rules and skills library (Helm)
 
-This folder holds the user's own rules and skills. The ai-rules app adds the enabled ones to every project and
+This folder holds the user's own rules and skills. Helm adds the enabled ones to every project and
 lists them on its Rules, Hard rules and Skills pages, next to the package's base rules and skills.
 
 - A rule is one file, `rules/<name>.md`. Create or change rules with the `rule-writer` skill.

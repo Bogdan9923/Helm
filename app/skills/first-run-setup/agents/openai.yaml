@@ -1,4 +1,4 @@
 interface:
   display_name: "first-run-setup"
-  short_description: "Install or reconfigure ai-rules"
-  default_prompt: "Use $first-run-setup to install ai-rules into my project with the right profile."
+  short_description: "Install or reconfigure Helm"
+  default_prompt: "Use $first-run-setup to install Helm into my project with the right profile."

@@ -40,9 +40,9 @@
       "escalate_after_failed_checks": 1,
       "escalate_cap": "max",
       "cell_mode": "worker",
-      "_cell_mode": "Preview (W-35). \"supervisor\": a cell planned medium or higher gets a session that leads at cell_supervisor_level (default high) and gives each task to an agent whose level it picks (ai-rules-implementer-min … -max), one level up on trouble. A cell can set \"mode\": \"worker\" or \"supervisor\" in the plan. Never for a pinned agent or a level you set yourself.",
+      "_cell_mode": "Preview (W-35). \"supervisor\": a cell planned medium or higher gets a session that leads at cell_supervisor_level (default high) and gives each task to an agent whose level it picks (helm-implementer-min … -max), one level up on trouble. A cell can set \"mode\": \"worker\" or \"supervisor\" in the plan. Never for a pinned agent or a level you set yourself.",
       "subagents": true,
-      "_subagents": "Give each session the ai-rules explorer, implementer and reviewer, matched to its effort level (maintainer/design/subagents.md).",
+      "_subagents": "Give each session the Helm explorer, implementer and reviewer, matched to its effort level (maintainer/design/subagents.md).",
       "_escalate": "A cell in trouble (a failed check, or a session that changed nothing) moves up one build level per escalate_after_failed_checks troubles, never above escalate_cap, and keeps the level until it's done. Not for levels you set yourself or pinned agents. cost_efficient: true makes the planner pick the least capacity, and defaults these two to 2 and high.",
       "allowed_commands": [],
       "_allowed_commands": "Extra commands headless Claude may run without asking, besides the run's check, e.g. [\"npm test\", \"npm run lint\"]. Exact commands only; nothing with parentheses."

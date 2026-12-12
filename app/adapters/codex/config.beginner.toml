@@ -1,4 +1,4 @@
-# ai-rules: Codex settings for the beginner profile.
+# Helm: Codex settings for the beginner profile.
 # Codex applies a project's .codex/config.toml only when the project is trusted.
 # The agent may edit files inside the project; anything else (network access,
 # writing outside the folder) needs your approval when Codex asks.

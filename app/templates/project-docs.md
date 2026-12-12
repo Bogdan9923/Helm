@@ -1,6 +1,6 @@
 # Project documentation page formats
 
-Use these with `.ai-rules/guides/project-docs.md`. Fill pages with real, checked content. Leave out any field that doesn't apply.
+Use these with `.helm/guides/project-docs.md`. Fill pages with real, checked content. Leave out any field that doesn't apply.
 
 ## Page header (every substantive page)
 

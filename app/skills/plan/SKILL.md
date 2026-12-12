@@ -7,7 +7,7 @@ metadata:
 
 # Plan
 
-Bridge *what* to *how*: responsibilities, contracts and sequence, not code. Sizes, stops, files and words: `.ai-rules/guides/workflow.md`.
+Bridge *what* to *how*: responsibilities, contracts and sequence, not code. Sizes, stops, files and words: `.helm/guides/workflow.md`.
 
 **Size the output first.** A small change: no file; give the steps and their checks in a few lines of your reply. A medium change: one `tasks/<task>/plan.md` of about 300 words at most: the short spec, steps with checks, real risks; leave out sections with nothing to say. A large change: the full [template](assets/plan.md). A request to plan doesn't make a small change large.
 
@@ -31,8 +31,8 @@ Each step (`S-01`…) can be built, checked and shipped alone, leaving the produ
 
 ## 5. Checks, risks, rollout
 
-- **A check per criterion:** setup, action, expected result and level (unit, integration, end to end, by hand). Name the test locations and commands you found (`.ai-rules/guides/verification.md`).
-- **Risks:** go through `.ai-rules/guides/risks.md` and record only real ones.
+- **A check per criterion:** setup, action, expected result and level (unit, integration, end to end, by hand). Name the test locations and commands you found (`.helm/guides/verification.md`).
+- **Risks:** go through `.helm/guides/risks.md` and record only real ones.
 - **Rollout note,** when the change reaches users or stored data: behind a flag or not, migration order, how to turn it off or back.
 
 ## 6. Ready

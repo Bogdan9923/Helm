@@ -6,7 +6,7 @@ never opened by hand, so its sessions, and its subagents, were refused the run's
 The owner agreed (2026-11-17) that the runner may set `hasTrustDialogAccepted` for:
   - a project the runner creates: in the app (`webapp.projects.create`) or with `oneshot --new` (W-49), and
   - a cell worktree, which is a copy of its project, when that project is already trusted (`army`).
-Nothing else is ever marked. `AI_RULES_NO_TRUST=1` turns it off; `AI_RULES_CLAUDE_CONFIG` names the default
+Nothing else is ever marked. `HELM_NO_TRUST=1` turns it off; `HELM_CLAUDE_CONFIG` names the default
 config file (tests). Every failure is reported, never raised: a run must not stop over this.
 """
 from __future__ import annotations
@@ -21,12 +21,12 @@ FIELD = "hasTrustDialogAccepted"
 
 
 def enabled() -> bool:
-    return os.environ.get("AI_RULES_NO_TRUST", "").strip() not in ("1", "true", "yes")
+    return os.environ.get("HELM_NO_TRUST", "").strip() not in ("1", "true", "yes")
 
 
 def config_files() -> list[Path]:
     """Claude Code's config for the normal sign-in, then one per added Claude account (its own profile)."""
-    raw = os.environ.get("AI_RULES_CLAUDE_CONFIG")
+    raw = os.environ.get("HELM_CLAUDE_CONFIG")
     if raw:
         files = [Path(raw).expanduser()]
     elif os.environ.get("CLAUDE_CONFIG_DIR"):
@@ -85,7 +85,7 @@ def _mark(path, cfg: Path) -> str | None:
     if not isinstance(entry, dict):
         return f"{cfg} has an unexpected entry for {key(path)}; left as it is"
     entry[FIELD] = True
-    tmp = cfg.with_name(f"{cfg.name}.ai-rules-{os.getpid()}-{uuid.uuid4().hex[:6]}.tmp")
+    tmp = cfg.with_name(f"{cfg.name}.helm-{os.getpid()}-{uuid.uuid4().hex[:6]}.tmp")
     try:
         tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
         for _ in range(40):  # Windows refuses to replace a file another program has open: retry briefly

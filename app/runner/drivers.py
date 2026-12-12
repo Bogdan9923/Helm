@@ -565,7 +565,7 @@ class AppServerSession(ProcessSession):
         self.turn_id: str | None = None
         self._totals: dict[str, dict] = {}  # last token totals per thread: notifications repeat them
         super().__init__(argv, cwd, self._classify_obj, attempt, raw_log, env=env, keep_stdin=True, split_stderr=True)
-        self._request("initialize", {"clientInfo": {"name": "ai_rules_runner", "title": "ai-rules runner",
+        self._request("initialize", {"clientInfo": {"name": "helm_runner", "title": "Helm runner",
                                                     "version": "1"}})
 
     def _send(self, msg: dict) -> None:

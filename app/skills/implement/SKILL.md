@@ -7,7 +7,7 @@ metadata:
 
 # Implement
 
-Deliver the working result, not a scaffold. Sizes, stops, files and words: `.ai-rules/guides/workflow.md`.
+Deliver the working result, not a scaffold. Sizes, stops, files and words: `.helm/guides/workflow.md`.
 
 ## 1. The brief and the real starting point
 
@@ -26,12 +26,12 @@ Map each acceptance criterion to the evidence that will prove it. Find the proje
 - Put the change behind a flag when the plan's rollout note says so.
 - A real design flaw: describe it, propose the smallest fix, and settle it with the user if it's consequential. Never drop a requirement or swap in an easier deliverable.
 - Designs, models and assets: keep editable sources, units, scale, naming, materials and references intact. An unreferenced asset isn't integrated.
-- Delegate only independent parts with clear file ownership (`.ai-rules/guides/delegation.md`).
+- Delegate only independent parts with clear file ownership (`.helm/guides/delegation.md`).
 
 ## 4. Verify the final state
 
-Follow `.ai-rules/guides/verification.md`. Every code change ends with a passing build, compile or syntax check over all changed files, plus the required tests, run against the final saved state. Read your final diff: no unintended edits, debug output, placeholders or secrets.
+Follow `.helm/guides/verification.md`. Every code change ends with a passing build, compile or syntax check over all changed files, plus the required tests, run against the final saved state. Read your final diff: no unintended edits, debug output, placeholders or secrets.
 
 ## 5. Docs and report
 
-Update the project docs to the saved result (`.ai-rules/guides/project-docs.md`). Report the outcome first, then what changed (with paths), deviations from the plan, each check with its kind and result, and what is left, with the exact next step.
+Update the project docs to the saved result (`.helm/guides/project-docs.md`). Report the outcome first, then what changed (with paths), deviations from the plan, each check with its kind and result, and what is left, with the exact next step.

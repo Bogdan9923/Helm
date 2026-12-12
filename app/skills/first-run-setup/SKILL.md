@@ -1,13 +1,13 @@
 ---
 name: first-run-setup
-description: Install or reconfigure the ai-rules package for a project. Asks which project, which agent (Codex or Claude Code) and which profile (beginner, standard or strict), previews the changes, then runs the installer. Use when the user wants to set up, change the profile of, move or remove ai-rules.
+description: Install or reconfigure the Helm package for a project. Asks which project, which agent (Codex or Claude Code) and which profile (beginner, standard or strict), previews the changes, then runs the installer. Use when the user wants to set up, change the profile of, move or remove Helm.
 metadata:
   version: "1.0.0"
 ---
 
 # First-run setup
 
-Set up ai-rules for the user with as few questions as possible. The deterministic installer does the work (`scripts/install.py` in the package). Your job is to choose the right options and explain them.
+Set up Helm for the user with as few questions as possible. The deterministic installer does the work (`scripts/install.py` in the package). Your job is to choose the right options and explain them.
 
 ## 1. Find the package and the project
 
@@ -37,7 +37,7 @@ Run a dry run first and show the user the summary of what would change:
 python3 <package>/scripts/install.py --project <project> --client <codex|claude-code|both> --profile <profile> --dry-run
 ```
 
-If the user agrees, run it again without `--dry-run`. For strict, record exactly the grants the user stated in this conversation in `<project>/.ai-rules/permissions.json`, using the format of `config/permissions.default.json`. That counts as the user's change. Read the file back to them.
+If the user agrees, run it again without `--dry-run`. For strict, record exactly the grants the user stated in this conversation in `<project>/.helm/permissions.json`, using the format of `config/permissions.default.json`. That counts as the user's change. Read the file back to them.
 
 ## 4. Finish
 
@@ -49,4 +49,4 @@ Tell the user:
 - how to undo: run the same command with `--uninstall`
 - the suggested next step: run `init-project` so agents learn this project's commands and conventions
 
-To change the profile or client later, rerun the installer with the new options. To remove ai-rules, use `--uninstall`. It removes everything the installer added, including only the settings entries it added, and saves any strict permissions as `ai-rules-permissions.backup.json`.
+To change the profile or client later, rerun the installer with the new options. To remove Helm, use `--uninstall`. It removes everything the installer added, including only the settings entries it added, and saves any strict permissions as `helm-permissions.backup.json`.
